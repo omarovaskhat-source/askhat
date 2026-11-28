@@ -1,0 +1,331 @@
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { requireViewer } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { dateTime, money } from "@/lib/format";
+import { ActionForm, SubmitButton } from "@/components/action-form";
+import { Badge, dealTone } from "@/components/ui";
+import type {
+  Act, Attachment, Deal, Dispute, EscrowTx, Message, PlatformSettings, Profile, Stage, StageEvent, Workshop,
+} from "@/lib/types";
+import { StageCard } from "./stage-card";
+import { StageEditor } from "./stage-editor";
+import {
+  cancelDeal, fundDeal, leaveReview, proposeExtra, sendMessage, signDeal, updateDealTerms,
+} from "./actions";
+
+export default async function DealPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale, id } = await params;
+  setRequestLocale(locale);
+  const { profile: me } = await requireViewer();
+  const supabase = await createClient();
+  const t = await getTranslations("deal");
+  const ts = await getTranslations("dealStatus");
+
+  const { data: dealRow } = await supabase.from("deals").select("*, workshops(*)").eq("id", id).maybeSingle();
+  if (!dealRow) notFound();
+  const deal = dealRow as Deal & { workshops: Workshop };
+  const workshop = deal.workshops;
+
+  const [stagesRes, attRes, eventsRes, msgRes, dispRes, actsRes, txRes, settingsRes, reviewsRes] = await Promise.all([
+    supabase.from("deal_stages").select("*").eq("deal_id", id).order("position"),
+    supabase.from("stage_attachments").select("*").eq("deal_id", id).order("created_at"),
+    supabase.from("stage_events").select("*").eq("deal_id", id).order("created_at", { ascending: false }),
+    supabase.from("messages").select("*").eq("deal_id", id).order("created_at"),
+    supabase.from("disputes").select("*").eq("deal_id", id).order("created_at"),
+    supabase.from("acceptance_acts").select("*").eq("deal_id", id).order("signed_at"),
+    supabase.from("escrow_transactions").select("*").eq("deal_id", id).order("created_at"),
+    supabase.from("platform_settings").select("*").single(),
+    supabase.from("reviews").select("author_id").eq("deal_id", id),
+  ]);
+  const stages = (stagesRes.data ?? []) as Stage[];
+  const attachments = (attRes.data ?? []) as Attachment[];
+  const events = (eventsRes.data ?? []) as StageEvent[];
+  const messages = (msgRes.data ?? []) as Message[];
+  const disputes = (dispRes.data ?? []) as Dispute[];
+  const acts = (actsRes.data ?? []) as Act[];
+  const txs = (txRes.data ?? []) as EscrowTx[];
+  const settings = settingsRes.data as PlatformSettings;
+  const reviewed = (reviewsRes.data ?? []).some((r) => r.author_id === me.id);
+
+  const stageIds = stages.map((s) => s.id);
+  const { data: depsData } = stageIds.length
+    ? await supabase.from("stage_dependencies").select("*").in("stage_id", stageIds)
+    : { data: [] };
+  const deps = (depsData ?? []) as { stage_id: string; depends_on_stage_id: string }[];
+
+  const peopleIds = [deal.customer_id, workshop.owner_id, ...disputes.map((d) => d.expert_id)].filter(Boolean) as string[];
+  const { data: peopleData } = await supabase.from("profiles").select("id, full_name, phone, role").in("id", peopleIds);
+  const people = new Map(((peopleData ?? []) as Pick<Profile, "id" | "full_name" | "phone" | "role">[]).map((p) => [p.id, p]));
+
+  const paths = attachments.map((a) => a.storage_path);
+  const { data: signed } = paths.length
+    ? await supabase.storage.from("deal-files").createSignedUrls(paths, 3600)
+    : { data: [] };
+  const urls = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+
+  const isCustomer = deal.customer_id === me.id;
+  const isContractor = workshop.owner_id === me.id;
+  const isParty = isCustomer || isContractor;
+  const isAdmin = me.role === "admin";
+  const editable = isParty && (deal.status === "draft" || deal.status === "pending_signature");
+  const mySignedVersion = isCustomer ? deal.customer_signed_version : isContractor ? deal.contractor_signed_version : null;
+
+  const regularTotal = stages.filter((s) => s.kind === "regular").reduce((a, s) => a + Number(s.amount), 0);
+  const customerFee = deal.fee_waived ? 0 : Math.round(regularTotal * Number(deal.customer_fee_percent ?? settings.customer_fee_percent)) / 100;
+  const nameOf = (uid: string | null) => (uid ? people.get(uid)?.full_name ?? "—" : t("system"));
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+
+  return (
+    <div className="space-y-6">
+      {/* ------------------------------------------------ header */}
+      <div className="card space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold">{deal.title}</h1>
+            <div className="mt-1 text-sm text-neutral-600">
+              {workshop.name} · {t("customer")}: {deal.customer_id ? nameOf(deal.customer_id) : t("noCustomerYet")}
+            </div>
+          </div>
+          <Badge tone={dealTone[deal.status]}>{ts(deal.status)}</Badge>
+        </div>
+        {deal.description && <p className="whitespace-pre-line text-sm">{deal.description}</p>}
+        <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+          <div><dt className="text-neutral-500">{t("total")}</dt><dd className="font-semibold">{money(deal.total_amount, locale)}</dd></div>
+          <div>
+            <dt className="text-neutral-500">{t("customerFee")}</dt>
+            <dd>{deal.fee_waived ? t("feeWaived") : `${deal.customer_fee_percent ?? settings.customer_fee_percent}%`}</dd>
+          </div>
+          <div>
+            <dt className="text-neutral-500">{t("contractorFee")}</dt>
+            <dd>{deal.fee_waived ? t("feeWaived") : `${deal.contractor_fee_percent ?? settings.contractor_fee_percent}%`}</dd>
+          </div>
+          <div><dt className="text-neutral-500">{t("version")}</dt><dd>v{deal.version}</dd></div>
+        </dl>
+        <p className="rounded-lg bg-brand-50 p-2 text-xs text-brand-700">{t("bankNote", { bank: settings.bank_partner_name })}</p>
+
+        {/* invite link for contractor-created drafts */}
+        {isContractor && !deal.customer_id && (
+          <div className="rounded-lg border border-dashed border-neutral-300 p-3 text-sm">
+            <div className="font-medium">{t("inviteTitle")}</div>
+            <code className="mt-1 block break-all text-xs">{`${site}/${locale}/invite/${deal.invite_token}`}</code>
+          </div>
+        )}
+
+        {/* signing */}
+        {(deal.status === "draft" || deal.status === "pending_signature") && (
+          <div className="flex flex-wrap items-center gap-3 border-t border-neutral-100 pt-3 text-sm">
+            <span>
+              {t("signCustomer")}: {deal.customer_signed_version === deal.version ? "✓" : "—"}
+            </span>
+            <span>
+              {t("signContractor")}: {deal.contractor_signed_version === deal.version ? "✓" : "—"}
+            </span>
+            {isParty && mySignedVersion !== deal.version && (
+              <ActionForm action={signDeal}>
+                <input type="hidden" name="deal_id" value={deal.id} />
+                <input type="hidden" name="version" value={deal.version} />
+                <SubmitButton confirm={t("signConfirm")}>{t("sign", { version: deal.version })}</SubmitButton>
+              </ActionForm>
+            )}
+            <span className="text-xs text-neutral-500">{t("signHint")}</span>
+          </div>
+        )}
+
+        {/* funding */}
+        {deal.status === "awaiting_funding" && (
+          <div className="border-t border-neutral-100 pt-3 text-sm">
+            {isCustomer ? (
+              <ActionForm action={fundDeal} className="flex flex-wrap items-center gap-3">
+                <input type="hidden" name="deal_id" value={deal.id} />
+                <span>
+                  {t("fundBreakdown", {
+                    amount: money(regularTotal, locale),
+                    fee: money(customerFee, locale),
+                    total: money(regularTotal + customerFee, locale),
+                  })}
+                </span>
+                <SubmitButton>{t("fundMock")}</SubmitButton>
+              </ActionForm>
+            ) : (
+              <span>{t("waitingFunding")}</span>
+            )}
+          </div>
+        )}
+
+        {/* cancel */}
+        {((isParty && ["draft", "pending_signature", "awaiting_funding"].includes(deal.status)) ||
+          (isAdmin && deal.status === "active")) && (
+          <details className="text-sm">
+            <summary className="cursor-pointer text-red-600">{t("cancel")}</summary>
+            <ActionForm action={cancelDeal} className="mt-2 flex flex-wrap gap-2">
+              <input type="hidden" name="deal_id" value={deal.id} />
+              <input name="reason" className="input max-w-sm" placeholder={t("cancelReason")} />
+              <SubmitButton variant="danger" confirm={t("cancelConfirm")}>{t("cancel")}</SubmitButton>
+            </ActionForm>
+          </details>
+        )}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* ------------------------------------------------ stages */}
+        <section className="space-y-3 lg:col-span-2">
+          <h2 className="text-lg font-semibold">{t("stages")}</h2>
+
+          {editable && (
+            <details className="card">
+              <summary className="cursor-pointer text-sm font-medium">{t("editTerms")}</summary>
+              <ActionForm action={updateDealTerms} className="mt-3 space-y-3">
+                <input type="hidden" name="deal_id" value={deal.id} />
+                <input name="title" defaultValue={deal.title} className="input" required />
+                <textarea name="description" defaultValue={deal.description ?? ""} rows={3} className="input" />
+                <input name="address" defaultValue={deal.address ?? ""} className="input" placeholder={t("address")} />
+                <SubmitButton>{t("save")}</SubmitButton>
+              </ActionForm>
+            </details>
+          )}
+
+          {stages.map((s) =>
+            editable && s.kind === "regular" ? (
+              <StageEditor key={s.id} deal={deal} stage={s} stages={stages} deps={deps} />
+            ) : (
+              <StageCard
+                key={s.id}
+                deal={deal}
+                stage={s}
+                stages={stages}
+                deps={deps}
+                attachments={attachments.filter((a) => a.stage_id === s.id)}
+                urls={urls}
+                dispute={disputes.filter((d) => d.stage_id === s.id).at(-1) ?? null}
+                acts={acts.filter((a) => a.stage_id === s.id)}
+                settings={settings}
+                me={me}
+                isCustomer={isCustomer}
+                isContractor={isContractor}
+                locale={locale}
+                expertName={nameOf(disputes.filter((d) => d.stage_id === s.id).at(-1)?.expert_id ?? null)}
+              />
+            ),
+          )}
+          {editable && <StageEditor deal={deal} stage={null} stages={stages} deps={deps} />}
+
+          {deal.status === "active" && isParty && (
+            <details className="card">
+              <summary className="cursor-pointer text-sm font-medium">{t("proposeExtra")}</summary>
+              <p className="mt-2 text-xs text-neutral-500">{t("proposeExtraHint")}</p>
+              <ActionForm action={proposeExtra} className="mt-3 space-y-3">
+                <input type="hidden" name="deal_id" value={deal.id} />
+                <select name="parent_stage_id" className="input">
+                  <option value="">{t("noParent")}</option>
+                  {stages.filter((s) => s.kind === "regular").map((s) => (
+                    <option key={s.id} value={s.id}>{s.title}</option>
+                  ))}
+                </select>
+                <input name="title" className="input" placeholder={t("stageTitle")} required />
+                <textarea name="description" className="input" rows={2} placeholder={t("description")} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input name="amount" type="number" min={1} className="input" placeholder={t("amount")} required />
+                  <input name="due_date" type="date" className="input" />
+                </div>
+                <textarea name="criteria" className="input" rows={2} placeholder={t("criteriaPlaceholder")} />
+                <SubmitButton>{t("propose")}</SubmitButton>
+              </ActionForm>
+            </details>
+          )}
+
+          {deal.status === "completed" && isParty && !reviewed && (
+            <div className="card">
+              <h3 className="mb-2 font-semibold">{t("reviewTitle")}</h3>
+              <ActionForm action={leaveReview} className="space-y-3">
+                <input type="hidden" name="deal_id" value={deal.id} />
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {(["score_overall", "score_quality", "score_timing"] as const).map((k) => (
+                    <label key={k} className="text-sm">
+                      <span className="label">{t(k)}</span>
+                      <select name={k} className="input" defaultValue="5" required={k === "score_overall"}>
+                        {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)}</option>)}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+                {isCustomer && (
+                  <label className="block text-sm">
+                    <span className="label">{t("nps")}</span>
+                    <select name="nps" className="input" defaultValue="">
+                      <option value="">—</option>
+                      {Array.from({ length: 11 }, (_, i) => <option key={i} value={i}>{i}</option>)}
+                    </select>
+                  </label>
+                )}
+                <textarea name="comment" className="input" rows={3} placeholder={t("reviewComment")} />
+                <SubmitButton>{t("sendReview")}</SubmitButton>
+              </ActionForm>
+            </div>
+          )}
+        </section>
+
+        {/* ------------------------------------------------ sidebar */}
+        <aside className="space-y-6">
+          {(isParty || isAdmin) && txs.length > 0 && (
+            <section className="card">
+              <h2 className="mb-2 font-semibold">{t("money")}</h2>
+              <ul className="space-y-1 text-sm">
+                {txs.map((x) => (
+                  <li key={x.id} className="flex justify-between gap-2">
+                    <span>
+                      {t(`tx.${x.type}`)}
+                      {x.status === "scheduled" && (
+                        <span className="text-xs text-amber-700"> · {t("scheduled", { at: dateTime(x.scheduled_at, locale) })}</span>
+                      )}
+                    </span>
+                    <span className="font-medium">{money(x.amount, locale)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="card">
+            <h2 className="mb-2 font-semibold">{t("chat")}</h2>
+            <ul className="mb-3 max-h-80 space-y-2 overflow-y-auto text-sm">
+              {messages.map((m) => (
+                <li key={m.id} className={`rounded-lg p-2 ${m.sender_id === me.id ? "bg-brand-50" : "bg-neutral-50"}`}>
+                  <div className="text-xs text-neutral-500">{nameOf(m.sender_id)} · {dateTime(m.created_at, locale)}</div>
+                  <div className="whitespace-pre-line">{m.body}</div>
+                </li>
+              ))}
+              {messages.length === 0 && <li className="text-neutral-500">{t("chatEmpty")}</li>}
+            </ul>
+            {deal.status !== "cancelled" && (
+              <ActionForm action={sendMessage} className="flex gap-2">
+                <input type="hidden" name="deal_id" value={deal.id} />
+                <input name="body" className="input" placeholder={t("messagePlaceholder")} required />
+                <SubmitButton>{t("send")}</SubmitButton>
+              </ActionForm>
+            )}
+            <p className="mt-2 text-xs text-neutral-500">{t("chatNote")}</p>
+          </section>
+
+          <section className="card">
+            <h2 className="mb-2 font-semibold">{t("history")}</h2>
+            <ul className="space-y-2 text-sm">
+              {events.map((e) => (
+                <li key={e.id}>
+                  <div>
+                    <span className="font-medium">{t.has(`events.${e.event}`) ? t(`events.${e.event}`) : e.event}</span>
+                    {" · "}
+                    {stages.find((s) => s.id === e.stage_id)?.title}
+                  </div>
+                  <div className="text-xs text-neutral-500">{nameOf(e.actor_id)} · {dateTime(e.created_at, locale)}</div>
+                  {e.comment && <div className="text-xs text-neutral-700">{e.comment}</div>}
+                </li>
+              ))}
+              {events.length === 0 && <li className="text-neutral-500">—</li>}
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -12,13 +12,33 @@ revoke all on all functions in schema public from public, anon, authenticated;
 revoke all on schema private from public, anon, authenticated;
 revoke all on all functions in schema private from public, anon, authenticated;
 
+-- (workshops RLS references deals, so deals policies read workshops via a definer helper)
+create or replace function private.owns_workshop(p_workshop uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.workshops where id = p_workshop and owner_id = (select auth.uid()))
+$$;
+revoke all on function private.owns_workshop(uuid) from public;
+
+create or replace function private.workshop_is_verified(p_workshop uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.workshops where id = p_workshop and status = 'verified')
+$$;
+revoke all on function private.workshop_is_verified(uuid) from public;
+
+create or replace function private.has_deal_with_workshop(p_workshop uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.deals d where d.workshop_id = p_workshop and private.can_view_deal(d.id))
+$$;
+revoke all on function private.has_deal_with_workshop(uuid) from public;
+
 -- RLS helper functions must be callable from policies.
 grant usage on schema private to anon, authenticated;
 grant execute on function
   private.my_role(), private.is_admin(), private.deal_contractor_id(uuid),
   private.is_deal_customer(uuid), private.is_deal_contractor(uuid), private.is_deal_party(uuid),
   private.is_deal_expert(uuid), private.can_view_deal(uuid), private.deal_is_editable(uuid),
-  private.can_view_profile(uuid), private.try_uuid(text)
+  private.can_view_profile(uuid), private.try_uuid(text), private.owns_workshop(uuid),
+  private.workshop_is_verified(uuid), private.has_deal_with_workshop(uuid)
 to anon, authenticated;
 
 -- Public RPCs
@@ -47,6 +67,9 @@ grant execute on function
   public.admin_assign_expert(uuid, uuid),
   public.admin_mvp_metrics()
 to authenticated;
+
+-- Invite preview works before sign-up (the token itself is the secret).
+grant execute on function public.get_deal_invite(uuid) to anon;
 
 -- ---------------------------------------------------------------------------
 -- Enable RLS everywhere
@@ -108,7 +131,7 @@ create policy workshops_public_catalogue on public.workshops for select to anon,
 create policy workshops_select_own_or_related on public.workshops for select to authenticated using (
   owner_id = (select auth.uid())
   or (select private.is_admin())
-  or exists (select 1 from public.deals d where d.workshop_id = workshops.id and private.can_view_deal(d.id))
+  or private.has_deal_with_workshop(id)
 );
 create policy workshops_insert_contractor on public.workshops for insert to authenticated with check (
   owner_id = (select auth.uid()) and (select private.my_role()) = 'contractor'
@@ -152,8 +175,14 @@ grant insert (customer_id, workshop_id, title, description, category, city, addr
 grant update (title, description, category, city, address) on public.deals to authenticated;
 grant delete on public.deals to authenticated;
 
-create policy deals_select on public.deals for select to authenticated
-  using (private.can_view_deal(id));
+-- Checks the row's own columns (not a lookup by id): during INSERT ... RETURNING
+-- a STABLE helper would not yet see the new row.
+create policy deals_select on public.deals for select to authenticated using (
+  customer_id = (select auth.uid())
+  or private.owns_workshop(workshop_id)
+  or private.is_deal_expert(id)
+  or (select private.is_admin())
+);
 
 -- Customer creates a deal with a verified workshop; a contractor creates a
 -- draft for their own workshop with no customer yet (customer joins via invite).
@@ -161,11 +190,11 @@ create policy deals_insert on public.deals for insert to authenticated with chec
   (
     customer_id = (select auth.uid())
     and (select private.my_role()) = 'customer'
-    and exists (select 1 from public.workshops w where w.id = workshop_id and w.status = 'verified')
+    and private.workshop_is_verified(workshop_id)
   ) or (
     customer_id is null
     and (select private.my_role()) = 'contractor'
-    and exists (select 1 from public.workshops w where w.id = workshop_id and w.owner_id = (select auth.uid()))
+    and private.owns_workshop(workshop_id)
   )
 );
 create policy deals_update_terms on public.deals for update to authenticated

@@ -1,0 +1,182 @@
+// Browser smoke test of the main flow against a local Supabase + `next start`.
+// Usage:
+//   SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SECRET_KEY=... BASE_URL=http://localhost:3000 \
+//   SHOTS_DIR=./shots node scripts/e2e-smoke.cjs
+// Creates fresh users each run (customer, contractor, admin), then walks:
+// contractor profile -> admin verification -> customer deal from templates -> both sign ->
+// mock funding -> contractor uploads proof and submits stage 1 -> customer accepts (act + payout).
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const BASE = process.env.BASE_URL || "http://localhost:3000";
+const SB = process.env.SUPABASE_URL || "http://127.0.0.1:54321";
+const KEY = process.env.SUPABASE_SECRET_KEY;
+const SHOTS = process.env.SHOTS_DIR;
+const run = Date.now().toString(36);
+const pass = "Senim-test-12345";
+const pages = [];
+
+async function admin(pathname, init = {}) {
+  const res = await fetch(`${SB}${pathname}`, {
+    ...init,
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", ...(init.headers || {}) },
+  });
+  if (!res.ok) throw new Error(`${pathname}: ${res.status} ${await res.text()}`);
+  return res.status === 204 ? null : res.json();
+}
+
+async function makeAdmin(email) {
+  const u = await admin("/auth/v1/admin/users", {
+    method: "POST",
+    body: JSON.stringify({ email, password: pass, email_confirm: true, user_metadata: { full_name: "Admin" } }),
+  });
+  await admin(`/rest/v1/profiles?id=eq.${u.id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ role: "admin", onboarded_at: new Date().toISOString(), data_consent_at: new Date().toISOString() }),
+    headers: { Prefer: "return=minimal" },
+  });
+}
+
+async function shot(page, name) {
+  if (!SHOTS) return;
+  fs.mkdirSync(SHOTS, { recursive: true });
+  await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
+}
+
+async function signUp(browser, role, name, email) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  pages.push(page);
+  page.on("dialog", (d) => d.accept());
+  await page.goto(`${BASE}/ru/login?mode=signup&role=${role}`);
+  await page.fill("#full_name", name);
+  await page.fill("#email", email);
+  await page.fill("#password", pass);
+  await page.getByRole("button", { name: "Зарегистрироваться" }).click();
+  await page.waitForURL(/\/onboarding/);
+  await page.fill("#phone", "+77010000000");
+  await page.check('input[name="consent"]');
+  await page.getByRole("button", { name: "Продолжить" }).click();
+  await page.waitForURL(role === "contractor" ? /\/my-workshop/ : /\/dashboard/);
+  return page;
+}
+
+async function signIn(browser, email) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  pages.push(page);
+  page.on("dialog", (d) => d.accept());
+  await page.goto(`${BASE}/ru/login`);
+  await page.fill("#email", email);
+  await page.fill("#password", pass);
+  await page.getByRole("button", { name: "Войти" }).last().click();
+  await page.waitForURL(/\/(admin|dashboard)/);
+  return page;
+}
+
+async function expectText(page, text) {
+  await page.getByText(text).first().waitFor({ timeout: 10000 });
+}
+
+(async () => {
+  if (!KEY) throw new Error("SUPABASE_SECRET_KEY is required");
+  const browser = await chromium.launch();
+  const step = (s) => console.log(`✓ ${s}`);
+
+  // contractor
+  const workshopName = `Цех Мастер ${run}`;
+  const k = await signUp(browser, "contractor", "Ерлан Мастер", `k-${run}@senim.test`);
+  await k.fill("#name", workshopName);
+  await k.fill("#bin", "123456789012");
+  await k.fill("#description_ru", "Кухни и шкафы на заказ, Астана");
+  await k.getByRole("button", { name: "Сохранить" }).click();
+  await expectText(k, "Сохранено");
+  step("contractor registered and saved workshop profile");
+
+  // admin verifies
+  const adminEmail = `a-${run}@senim.test`;
+  await makeAdmin(adminEmail);
+  const a = await signIn(browser, adminEmail);
+  await a.goto(`${BASE}/ru/admin/workshops`);
+  const card = a.locator("li.card", { hasText: workshopName });
+  await card.locator('select[name="check_type"]').selectOption("bin");
+  await card.getByRole("button", { name: "Добавить проверку" }).click();
+  await card.getByText("Регистрация по БИН: OK").waitFor();
+  await card.locator('select[name="status"]').selectOption("verified");
+  await card.getByRole("button", { name: "Применить" }).click();
+  await card.locator("span", { hasText: /^Проверен$/ }).waitFor();
+  step("admin added BIN check and verified the workshop");
+
+  // customer creates a deal from templates
+  const c = await signUp(browser, "customer", "Айгерим", `c-${run}@senim.test`);
+  await c.goto(`${BASE}/ru/workshops`);
+  await shot(c, "01-catalogue");
+  await c.getByText(workshopName).click();
+  await c.getByRole("link", { name: "Предложить сделку" }).click();
+  await c.fill("#title", "Угловая кухня 3,2 м");
+  await c.fill("#total", "1000000");
+  await c.getByRole("button", { name: "Создать черновик" }).click();
+  await c.waitForURL(/\/deals\/[0-9a-f-]{36}$/);
+  const dealUrl = c.url().replace(/^https?:\/\/[^/]+/, "");
+  await expectText(c, "Замер");
+  await shot(c, "02-deal-draft");
+  step("customer created deal with 5 template stages");
+
+  // both sign
+  await c.getByRole("button", { name: /Подписать версию/ }).click();
+  await expectText(c, "Ждёт подписи");
+  await k.goto(`${BASE}${dealUrl}`);
+  await k.getByRole("button", { name: /Подписать версию/ }).click();
+  await expectText(k, "Ждёт резервирования");
+  step("both parties signed the same version");
+
+  // mock funding
+  await c.reload();
+  await c.getByRole("button", { name: "Зарезервировать (тест)" }).click();
+  await expectText(c, "В работе");
+  step("customer reserved the full amount (mock)");
+
+  // contractor: start measure, upload, submit
+  await k.reload();
+  await k.getByRole("button", { name: "Начать этап" }).first().click();
+  await k.locator('input[type="file"]').first().waitFor({ state: "attached" });
+  await k.locator('input[type="file"]').first().setInputFiles({
+    name: "plan.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 test plan"),
+  });
+  await expectText(k, "plan.pdf");
+  await k.getByRole("button", { name: "Сдать этап" }).click();
+  await expectText(k, "Сдан на приёмку");
+  step("contractor started stage 1, uploaded proof, submitted");
+
+  // customer accepts
+  await c.reload();
+  await shot(c, "03-stage-submitted");
+  await c.getByRole("button", { name: "Принять и подписать акт" }).click();
+  await expectText(c, "Акт SNM-");
+  await expectText(c, "Выплата цеху");
+  await shot(c, "04-stage-accepted");
+  step("customer accepted: act signed, payout scheduled");
+
+  // localized views
+  await c.goto(`${BASE}/kk/dashboard`);
+  await expectText(c, "Белсенді мәмілелер");
+  await shot(c, "05-dashboard-kk");
+  await a.goto(`${BASE}/en/admin`);
+  await expectText(a, "MVP success criteria");
+  await shot(a, "06-admin-en");
+  step("kk and en locales render");
+
+  await browser.close();
+  console.log("E2E smoke: OK");
+})().catch(async (e) => {
+  console.error(e);
+  for (const [i, p] of pages.entries()) {
+    const alert = await p.locator('[role="alert"]').allTextContents().catch(() => []);
+    console.error(`page ${i}: ${p.url()} ${alert.join(" | ")}`);
+    await shot(p, `fail-${i}`).catch(() => {});
+  }
+  process.exit(1);
+});

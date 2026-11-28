@@ -209,7 +209,10 @@ begin
          is distinct from
          (old.title, old.description, old.category, old.city, old.address, old.workshop_id)
   then
-    new.version := old.version + 1;
+    if current_setting('senim.version_bumped', true) is distinct from (txid_current()::text || ':' || old.id::text) then
+      new.version := old.version + 1;
+      perform set_config('senim.version_bumped', txid_current()::text || ':' || old.id::text, true);
+    end if;
     new.status := 'draft';
     new.customer_signed_at := null;
     new.customer_signed_version := null;
@@ -222,6 +225,26 @@ end $$;
 
 create trigger deals_before_update before update on public.deals
   for each row execute function private.deals_before_update();
+
+-- Bump the terms version at most once per transaction (a template fill or a
+-- multi-row edit is one change) and reset both signatures.
+create or replace function private.bump_deal_version(p_deal uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_key text := txid_current()::text || ':' || p_deal::text;
+begin
+  if current_setting('senim.version_bumped', true) is not distinct from v_key then
+    return;
+  end if;
+  perform set_config('senim.version_bumped', v_key, true);
+  update public.deals
+  set version = version + 1,
+      status = 'draft',
+      customer_signed_at = null, customer_signed_version = null,
+      contractor_signed_at = null, contractor_signed_version = null,
+      last_edited_by = (select auth.uid())
+  where id = p_deal and status in ('draft', 'pending_signature');
+end $$;
 
 create or replace function private.recalc_deal_total(p_deal uuid)
 returns void language sql security definer set search_path = '' as $$
@@ -266,13 +289,7 @@ begin
   end if;
 
   if v_terms_changed and coalesce(new.kind, old.kind) = 'regular' then
-    update public.deals
-    set version = version + 1,
-        status = 'draft',
-        customer_signed_at = null, customer_signed_version = null,
-        contractor_signed_at = null, contractor_signed_version = null,
-        last_edited_by = (select auth.uid())
-    where id = v_deal and status in ('draft', 'pending_signature');
+    perform private.bump_deal_version(v_deal);
   end if;
 
   perform private.recalc_deal_total(v_deal);
@@ -310,12 +327,7 @@ begin
   end if;
 
   if v_deal is not null then
-    update public.deals
-    set version = version + 1, status = 'draft',
-        customer_signed_at = null, customer_signed_version = null,
-        contractor_signed_at = null, contractor_signed_version = null,
-        last_edited_by = (select auth.uid())
-    where id = v_deal and status in ('draft', 'pending_signature');
+    perform private.bump_deal_version(v_deal);
   end if;
   return coalesce(new, old);
 end $$;

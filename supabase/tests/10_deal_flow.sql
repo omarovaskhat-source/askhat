@@ -95,8 +95,10 @@ select test.check((select count(*) from verification_checks) = 1, 'verification 
 
 -- ---------------------------------------------------------------- deal drafting
 select test.act_as('C');
+-- the API inserts with RETURNING: the new row must be readable by its creator
 insert into deals (customer_id, workshop_id, title, description, category)
-values (test.id('C'), test.id('W'), 'Кухня в ЖК Тестовый', 'Угловая кухня 3.2 м', 'kitchen');
+values (test.id('C'), test.id('W'), 'Кухня в ЖК Тестовый', 'Угловая кухня 3.2 м', 'kitchen')
+returning id;
 reset role;
 insert into test.ids select 'D1', id from deals;
 set role authenticated;
@@ -104,6 +106,7 @@ select test.act_as('C');
 select count(*) from apply_stage_templates(test.id('D1'), 1000000);
 select test.check((select count(*) from deal_stages where deal_id = test.id('D1')) = 5, '5 template stages');
 select test.check((select total_amount from deals where id = test.id('D1')) = 1000000, 'total = 1 000 000');
+select test.check((select version from deals where id = test.id('D1')) = 2, 'template fill is a single version bump');
 select test.check((select count(*) from stage_dependencies) = 5, '5 dependencies');
 select test.check((select is_critical from deal_stages where id = test.stage('D1', 'production')), 'production critical');
 select test.check((select revision_policy from deal_stages where id = test.stage('D1', 'production')) = 'paid_only', 'production paid_only');
@@ -269,7 +272,7 @@ set role authenticated;
 
 -- contractor drafts the deal; customer joins via invite
 select test.act_as('K');
-insert into deals (workshop_id, title) values (test.id('W'), 'Шкаф-купе');
+insert into deals (workshop_id, title) values (test.id('W'), 'Шкаф-купе') returning id;
 reset role;
 insert into test.ids select 'D2', id from deals where title = 'Шкаф-купе';
 set role authenticated;
