@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireViewer } from "@/lib/auth";
+import { siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { dateTime, money } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/action-form";
@@ -74,7 +75,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
   const regularTotal = stages.filter((s) => s.kind === "regular").reduce((a, s) => a + Number(s.amount), 0);
   const customerFee = deal.fee_waived ? 0 : Math.round(regularTotal * Number(deal.customer_fee_percent ?? settings.customer_fee_percent)) / 100;
   const nameOf = (uid: string | null) => (uid ? people.get(uid)?.full_name ?? "—" : t("system"));
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const site = await siteUrl();
 
   return (
     <div className="space-y-6">

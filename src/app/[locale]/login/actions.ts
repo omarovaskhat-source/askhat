@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/actions";
+import { siteUrl } from "@/lib/site";
 
 export async function signIn(_: ActionState, formData: FormData): Promise<ActionState> {
   const supabase = await createClient();
@@ -20,7 +21,7 @@ export async function signUp(_: ActionState, formData: FormData): Promise<Action
   const supabase = await createClient();
   const locale = await getLocale();
   const role = formData.get("role") === "contractor" ? "contractor" : "customer";
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const site = await siteUrl();
   const { data, error } = await supabase.auth.signUp({
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),
