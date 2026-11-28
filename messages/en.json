@@ -131,12 +131,46 @@
     "paidOut": "Paid to you",
     "workshopPending": "Your workshop is under review. Once verified you can take deals.",
     "workshopMissing": "Fill in your workshop profile to get verified.",
-    "openWorkshop": "Open workshop profile"
+    "openWorkshop": "Open workshop profile",
+    "subCustomer": "Your orders and everything that needs your attention.",
+    "subContractor": "Your orders, stages and payouts.",
+    "inEscrowHint": "Held by the partner bank",
+    "myDeals": "My deals",
+    "startTitle": "Getting started",
+    "featured": "Verified workshops",
+    "allWorkshops": "All workshops",
+    "steps": {
+      "c1": {
+        "title": "Pick a workshop",
+        "text": "A catalogue of verified workshops with ratings and portfolios."
+      },
+      "c2": {
+        "title": "Agree on stages",
+        "text": "Deadlines, amounts and acceptance criteria — before work starts."
+      },
+      "c3": {
+        "title": "Reserve the amount",
+        "text": "The money waits in the bank and reaches the workshop after your act."
+      },
+      "w1": {
+        "title": "Fill in your profile",
+        "text": "Name, BIN, description and photos of your work."
+      },
+      "w2": {
+        "title": "Get verified",
+        "text": "Senim checks your BIN, taxes and court cases and lists you in the catalogue."
+      },
+      "w3": {
+        "title": "Receive orders",
+        "text": "The order amount is reserved before you start; stage payout within 24 hours."
+      }
+    }
   },
   "deals": {
     "title": "Deals",
     "new": "New deal",
-    "empty": "No deals yet."
+    "empty": "No deals yet.",
+    "stagesDone": "{done} of {total} accepted"
   },
   "dealStatus": {
     "draft": "Draft",
@@ -526,5 +560,22 @@
     "withoutHint": "A typical 40% prepayment goes to the workshop at once and is hard to get back.",
     "with": "With Senim",
     "withHint": "A {percent}% fee — and the money stays in the bank until you sign the acceptance act."
+  },
+  "next": {
+    "title": "What to do now",
+    "allDone": "Nothing needs your action right now — everything is on track.",
+    "until": "by {at}",
+    "kinds": {
+      "sign": "Sign the deal terms",
+      "fund": "Reserve the amount",
+      "accept": "Review and accept “{stage}”",
+      "approve_extra": "Approve extra work “{stage}”",
+      "fund_extra": "Pay for extra work “{stage}”",
+      "review": "Rate the deal",
+      "start": "You can start “{stage}”",
+      "submit": "Submit “{stage}”",
+      "rework": "Rework “{stage}”",
+      "wait_customer": "Waiting for acceptance of “{stage}”"
+    }
   }
 }

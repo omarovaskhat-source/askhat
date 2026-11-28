@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +28,7 @@ export async function signIn(_: ActionState, formData: FormData): Promise<Action
     password: String(formData.get("password") ?? ""),
   });
   if (error) return { error: authErrorKey(error, "invalid_credentials") };
+  revalidatePath("/", "layout");
   const locale = await getLocale();
   redirect({ href: "/dashboard", locale });
 }
@@ -54,6 +56,7 @@ export async function signUp(_: ActionState, formData: FormData): Promise<Action
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  revalidatePath("/", "layout");
   const locale = await getLocale();
   redirect({ href: "/", locale });
 }
