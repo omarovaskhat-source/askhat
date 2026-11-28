@@ -267,7 +267,7 @@ async function expectText(page, text) {
   await k.fill('input[name="price_from"]', "850000");
   await k.fill('input[name="lead_time_days"]', "30");
   await k.getByRole("button", { name: "Добавить товар" }).last().click();
-  await expectText(k, "Сохранено");
+  await k.locator("details summary", { hasText: "Кухня «Сканди»" }).first().waitFor();
   await c.goto(`${BASE}/ru/dashboard`);
   await expectText(c, "Новинки от цехов");
   await shot(c, "07-customer-home");
