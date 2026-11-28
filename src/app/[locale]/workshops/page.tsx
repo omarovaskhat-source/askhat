@@ -65,7 +65,13 @@ export default async function WorkshopsPage({
                   </div>
                   <div className="p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="font-semibold">{w.name}</h2>
+                      <div className="flex min-w-0 items-center gap-2">
+                        {w.logo_path && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={supabase.storage.from("public-media").getPublicUrl(w.logo_path).data.publicUrl} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-line" />
+                        )}
+                        <h2 className="truncate font-semibold">{w.name}</h2>
+                      </div>
                       <span className="inline-flex items-center gap-1 text-sm font-semibold text-wood-700">
                         <Star className="h-4 w-4 fill-current" aria-hidden="true" /> {w.rating ?? "—"}
                       </span>

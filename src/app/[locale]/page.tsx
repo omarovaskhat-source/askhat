@@ -103,6 +103,10 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
 
       {/* calculator */}
       <FeeCalculator feePercent={Number(settings?.customer_fee_percent ?? 2)} />
+      <div className="-mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-wood-50 p-4 ring-1 ring-wood-100 sm:-mt-16">
+        <span className="font-semibold">{t("kitchenCalcCta")}</span>
+        <Link href="/calculator" className="btn-wood">{t("kitchenCalcBtn")} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+      </div>
 
       {/* audiences */}
       <section className="grid gap-4 lg:grid-cols-2">
@@ -135,8 +139,9 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
         <div>
           <h2 className="text-2xl font-bold">{t("expertTitle")}</h2>
           <p className="mt-2 max-w-3xl text-muted">{t("expertText")}</p>
-          <div className="mt-3 flex items-center gap-1 text-sm text-wood-700">
-            <Star className="h-4 w-4 fill-current" aria-hidden="true" /> {t("ratingNote")}
+          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <span className="inline-flex items-center gap-1 text-wood-700"><Star className="h-4 w-4 fill-current" aria-hidden="true" /> {t("ratingNote")}</span>
+            <Link href="/trust" className="link">{t("trustLink")}</Link>
           </div>
         </div>
       </section>

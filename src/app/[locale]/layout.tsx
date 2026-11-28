@@ -11,6 +11,8 @@ import "../globals.css";
 
 const onest = Onest({ subsets: ["latin", "cyrillic", "cyrillic-ext"], variable: "--font-onest", display: "swap" });
 
+export const viewport = { themeColor: "#237049" };
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -18,7 +20,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "common" });
-  return { title: { default: "Senim", template: "%s · Senim" }, description: t("tagline") };
+  return {
+    title: { default: "Senim", template: "%s · Senim" },
+    description: t("tagline"),
+    appleWebApp: { capable: true, title: "Senim", statusBarStyle: "default" },
+    icons: { apple: "/icons/apple-touch-icon.png" },
+  };
 }
 
 export default async function LocaleLayout({

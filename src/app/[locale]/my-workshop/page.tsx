@@ -4,7 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { Badge, PageTitle } from "@/components/ui";
 import { UploadButton } from "@/components/upload-button";
-import { saveWorkshop, addPortfolioImage } from "./actions";
+import { saveWorkshop, addPortfolioImage, removePortfolioImage, setLogo, translateWorkshopDescription } from "./actions";
+import { aiEnabled } from "@/lib/ai";
+import { WorkshopCover } from "@/components/illustrations";
 import type { Workshop } from "@/lib/types";
 
 export default async function MyWorkshopPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -61,18 +63,48 @@ export default async function MyWorkshopPage({ params }: { params: Promise<{ loc
           ))}
           <SubmitButton>{t("save")}</SubmitButton>
         </ActionForm>
+        {w && aiEnabled() && (
+          <ActionForm action={translateWorkshopDescription} className="mt-4 border-t border-line pt-4" successText={t("translated")}>
+            <p className="mb-2 text-xs text-muted">{t("translateHint")}</p>
+            <SubmitButton variant="secondary">{t("translate")}</SubmitButton>
+          </ActionForm>
+        )}
       </div>
       {w && (
-        <div className="card space-y-3">
-          <h2 className="font-semibold">{t("portfolio")}</h2>
-          <div className="grid grid-cols-3 gap-2">
-            {w.portfolio.map((p) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={p} alt="" className="aspect-square rounded-lg object-cover"
-                src={supabase.storage.from("public-media").getPublicUrl(p).data.publicUrl} />
-            ))}
+        <div className="card space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="h-16 w-16 overflow-hidden rounded-2xl bg-brand-50 ring-1 ring-line">
+              {w.logo_path ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img alt="" className="h-full w-full object-cover" src={supabase.storage.from("public-media").getPublicUrl(w.logo_path).data.publicUrl} />
+              ) : (
+                <WorkshopCover name={w.name} className="h-full w-full" />
+              )}
+            </div>
+            <div className="flex-1">
+              <h2 className="font-semibold">{t("logo")}</h2>
+              <p className="text-xs text-muted">{t("logoHint")}</p>
+            </div>
+            <UploadButton bucket="public-media" prefix={`${profile.id}/logo`} accept="image/*" onUploaded={setLogo} label={t("uploadLogo")} />
           </div>
-          <UploadButton bucket="public-media" prefix={profile.id} accept="image/*" onUploaded={addPortfolioImage} label={t("addPhoto")} />
+          <div>
+            <h2 className="font-semibold">{t("portfolio")}</h2>
+            <p className="mb-3 text-xs text-muted">{t("portfolioHint")}</p>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {w.portfolio.map((p) => (
+                <div key={p} className="group relative aspect-square overflow-hidden rounded-xl ring-1 ring-line">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img alt="" className="h-full w-full object-cover" src={supabase.storage.from("public-media").getPublicUrl(p).data.publicUrl} />
+                  <form action={removePortfolioImage.bind(null, p)} className="absolute top-1 right-1">
+                    <button className="grid h-7 w-7 place-items-center rounded-full bg-ink/70 text-xs text-white" aria-label={t("removePhoto")}>✕</button>
+                  </form>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3">
+              <UploadButton bucket="public-media" prefix={profile.id} accept="image/*" multiple onUploaded={addPortfolioImage} label={t("addPhoto")} />
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -3,7 +3,9 @@ import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { PageTitle } from "@/components/ui";
-import { createDeal } from "./actions";
+import { createDeal, createDealWithAI } from "./actions";
+import { aiEnabled } from "@/lib/ai";
+import { Sparkles } from "lucide-react";
 import type { Workshop } from "@/lib/types";
 
 export default async function NewDealPage({
@@ -31,7 +33,29 @@ export default async function NewDealPage({
     <div className="mx-auto max-w-2xl">
       <PageTitle>{t("title")}</PageTitle>
       {!isCustomer && <p className="mb-4 text-sm text-muted">{t("contractorNote")}</p>}
+      {isCustomer && aiEnabled() && (
+        <div className="mb-6 rounded-3xl bg-brand-700 p-5 text-white sm:p-6">
+          <div className="flex items-center gap-2 font-semibold">
+            <Sparkles className="h-5 w-5 text-brand-200" aria-hidden="true" /> {t("aiTitle")}
+          </div>
+          <p className="mt-1 text-sm text-brand-100">{t("aiSub")}</p>
+          <ActionForm action={createDealWithAI} className="mt-4 space-y-3 [&_.input]:text-ink">
+            <select name="workshop_id" defaultValue={preselected ?? workshops[0]?.id} className="input" required aria-label={t("workshop")}>
+              {workshops.map((w) => (
+                <option key={w.id} value={w.id}>{w.name}</option>
+              ))}
+            </select>
+            <textarea name="ai_description" rows={4} className="input" placeholder={t("aiPlaceholder")} required minLength={15} maxLength={4000} />
+            <input name="ai_budget" type="number" min={0} step={1} className="input" placeholder={t("aiBudget")} />
+            <div className="[&>button]:w-full [&>button]:bg-white [&>button]:text-brand-700 sm:[&>button]:w-auto">
+              <SubmitButton>{t("aiCreate")}</SubmitButton>
+            </div>
+            <p className="text-xs text-brand-200">{t("aiNote")}</p>
+          </ActionForm>
+        </div>
+      )}
       <div className="card">
+        {isCustomer && aiEnabled() && <h2 className="mb-4 font-semibold">{t("manualTitle")}</h2>}
         <ActionForm action={createDeal} className="space-y-4">
           <input type="hidden" name="as" value={profile.role} />
           <div>

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { dateTime } from "@/lib/format";
 import { Empty, PageTitle } from "@/components/ui";
 import type { Notification } from "@/lib/types";
+import { TelegramCard } from "@/components/telegram-card";
 
 async function markAllRead() {
   "use server";
@@ -34,6 +35,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
       >
         {t("title")}
       </PageTitle>
+      <div className="mb-4"><TelegramCard /></div>
       {items.length === 0 ? (
         <Empty>{t("empty")}</Empty>
       ) : (

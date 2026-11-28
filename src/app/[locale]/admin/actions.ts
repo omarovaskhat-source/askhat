@@ -74,3 +74,21 @@ export async function setBlocked(_: ActionState, f: FormData) {
   const { error } = await supabase.rpc("admin_set_user_blocked", { p_user: s(f, "user_id"), p_blocked: s(f, "blocked") === "true" });
   return done("/admin/users", error);
 }
+
+export async function connectTelegram(_: ActionState, _f: FormData): Promise<ActionState> {
+  const { telegramEnabled, setTelegramWebhook } = await import("@/lib/telegram");
+  const { siteUrl } = await import("@/lib/site");
+  if (!telegramEnabled()) return { error: "telegram_not_configured" };
+  const supabase = await createClient();
+  const site = await siteUrl();
+  for (const [k, v] of [["site_url", site], ["telegram_secret", process.env.TELEGRAM_SECRET!]] as const) {
+    const { error } = await supabase.rpc("admin_set_app_config", { p_key: k, p_value: v });
+    if (error) return { error: errorKey(error) };
+  }
+  const res = await setTelegramWebhook(`${site}/api/telegram/webhook`);
+  if (!res.ok) {
+    console.error("setWebhook failed", res.description);
+    return { error: "telegram_failed" };
+  }
+  return { ok: true };
+}

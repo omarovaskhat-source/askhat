@@ -140,8 +140,8 @@ async function expectText(page, text) {
   // contractor: start measure, upload, submit
   await k.reload();
   await k.getByRole("button", { name: "Начать этап" }).first().click();
-  await k.locator('input[type="file"]').first().waitFor({ state: "attached" });
-  await k.locator('input[type="file"]').first().setInputFiles({
+  await k.locator('article input[type="file"]').first().waitFor({ state: "attached" });
+  await k.locator('article input[type="file"]').first().setInputFiles({
     name: "plan.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 test plan"),
@@ -159,6 +159,56 @@ async function expectText(page, text) {
   await expectText(c, "Выплата цеху");
   await shot(c, "04-stage-accepted");
   step("customer accepted: act signed, payout scheduled");
+
+  // printable act
+  await c.getByRole("link", { name: /Открыть акт/ }).first().click();
+  await expectText(c, "Акт приёмки выполненного этапа");
+  await shot(c, "05a-act");
+  await c.goBack();
+  step("acceptance act page opens");
+
+  // chat photo
+  await c.locator('aside input[type="file"]').setInputFiles({
+    name: "sofa.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"),
+  });
+  await c.locator('aside img[src*="/chat/"]').first().waitFor({ timeout: 15000 });
+  step("photo sent in deal chat");
+
+  // public pages
+  for (const [path, text] of [["/ru/calculator", "Калькулятор кухни"], ["/ru/trust", "Как Senim защищает ваши деньги"]]) {
+    await c.goto(`${BASE}${path}`);
+    await expectText(c, text);
+  }
+  await shot(c, "05b-trust");
+  step("calculator and trust pages render");
+
+  // partner referral link
+  const code = `zhk-${run}`;
+  await a.goto(`${BASE}/ru/admin/partners`);
+  await a.fill('input[name="name"]', "Застройщик Тест");
+  await a.fill('input[name="rc"]', "ЖК Тест");
+  await a.fill('input[name="code"]', code);
+  await a.getByRole("button", { name: "Создать" }).click();
+  await expectText(a, `/r/${code}`);
+  const refCtx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const r = await refCtx.newPage();
+  pages.push(r);
+  await r.goto(`${BASE}/r/${code}`);
+  await r.waitForURL(/mode=signup/);
+  await r.fill("#full_name", "Новосёл");
+  await r.fill("#email", `ref-${run}@senim.test`);
+  await r.fill("#password", pass);
+  await r.getByRole("button", { name: "Зарегистрироваться" }).click();
+  await r.waitForURL(/\/onboarding/);
+  await r.fill("#phone", "+77010000000");
+  await r.check('input[name="consent"]');
+  await r.getByRole("button", { name: "Продолжить" }).click();
+  await r.waitForURL(/\/dashboard/);
+  await a.reload();
+  const partnerCard = a.locator("li.card", { hasText: `/r/${code}` });
+  await partnerCard.locator("div.text-lg", { hasText: "1" }).first().waitFor();
+  step("partner link attributes the sign-up");
 
   // localized views
   await c.goto(`${BASE}/kk/dashboard`);

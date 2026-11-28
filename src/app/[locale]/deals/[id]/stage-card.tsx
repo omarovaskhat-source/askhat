@@ -4,6 +4,7 @@ import { ActionForm, SubmitButton } from "@/components/action-form";
 import { UploadButton } from "@/components/upload-button";
 import { Badge, stageTone } from "@/components/ui";
 import { Gallery } from "@/components/gallery";
+import { Link } from "@/i18n/navigation";
 import { CircleCheck, FileText, Hammer, Hourglass, Package, PenTool, Plus, Ruler, Scale, Truck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -149,14 +150,17 @@ export async function StageCard({
       )}
 
       {acts.map((a) => (
-        <p key={a.id} className="rounded-xl bg-brand-50 p-2.5 text-xs text-brand-700">
-          {t("act", {
-            number: a.act_number,
-            at: dateTime(a.signed_at, locale),
-            payout: money(a.contractor_payout, locale),
-            fee: money(a.contractor_fee, locale),
-          })}
-        </p>
+        <Link key={a.id} href={`/acts/${a.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-brand-50 p-2.5 text-xs text-brand-700 ring-1 ring-brand-100 hover:ring-brand-200">
+          <span>
+            {t("act", {
+              number: a.act_number,
+              at: dateTime(a.signed_at, locale),
+              payout: money(a.contractor_payout, locale),
+              fee: money(a.contractor_fee, locale),
+            })}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 font-semibold"><FileText className="h-3.5 w-3.5" aria-hidden="true" />{t("openAct")}</span>
+        </Link>
       ))}
 
       {s.status === "submitted" && autoAt && (

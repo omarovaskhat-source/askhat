@@ -5,7 +5,10 @@ import { money } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { PageTitle, Stat } from "@/components/ui";
 import type { PlatformSettings } from "@/lib/types";
-import { saveSettings } from "./actions";
+import { saveSettings, connectTelegram } from "./actions";
+import { telegramEnabled, botUsername } from "@/lib/telegram";
+import { aiEnabled } from "@/lib/ai";
+import { Send, Sparkles } from "lucide-react";
 
 type Metrics = {
   completed_deals: number; active_deals: number; deals_with_dispute: number; deals_started: number;
@@ -50,6 +53,25 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
         <Stat label={t("active")} value={metrics.active_deals ?? 0} />
         <Stat label={t("escrow")} value={money(metrics.escrow_balance, locale)} />
         <Stat label={t("revenue")} value={money(metrics.platform_revenue, locale)} hint={t("revenueHint")} />
+      </section>
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="card space-y-3">
+          <div className="flex items-center gap-2 font-semibold"><Send className="h-5 w-5 text-brand-600" aria-hidden="true" /> Telegram</div>
+          {telegramEnabled() ? (
+            <>
+              <p className="text-sm text-muted">{t("tgReady", { bot: botUsername() })}</p>
+              <ActionForm action={connectTelegram} successText={t("tgConnected")}>
+                <SubmitButton>{t("tgConnect")}</SubmitButton>
+              </ActionForm>
+            </>
+          ) : (
+            <p className="text-sm text-muted">{t("tgMissing")}</p>
+          )}
+        </div>
+        <div className="card space-y-2">
+          <div className="flex items-center gap-2 font-semibold"><Sparkles className="h-5 w-5 text-brand-600" aria-hidden="true" /> {t("aiTitle")}</div>
+          <p className="text-sm text-muted">{aiEnabled() ? t("aiOn") : t("aiOff")}</p>
+        </div>
       </section>
       <section className="card max-w-2xl">
         <h2 className="mb-3 font-semibold">{t("settings")}</h2>

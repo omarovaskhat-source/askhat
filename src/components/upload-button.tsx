@@ -12,7 +12,9 @@ export function UploadButton({
   accept,
   label,
   onUploaded,
+  multiple = false,
 }: {
+  multiple?: boolean;
   bucket: string;
   prefix: string;
   accept?: string;
@@ -26,29 +28,31 @@ export function UploadButton({
   const t = useTranslations("errors");
 
   async function onChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
     setBusy(true);
     setError(null);
-    const safe = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
-    const path = `${prefix}/${crypto.randomUUID()}-${safe}`;
     const supabase = createClient();
-    const { error: upErr } = await supabase.storage.from(bucket).upload(path, file);
-    if (upErr) {
-      setError(t("upload_failed"));
-    } else {
+    for (const file of files.slice(0, 10)) {
+      const safe = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
+      const path = `${prefix}/${crypto.randomUUID()}-${safe}`;
+      const { error: upErr } = await supabase.storage.from(bucket).upload(path, file);
+      if (upErr) {
+        setError(t("upload_failed"));
+        continue;
+      }
       const kind = file.type.startsWith("image/") ? "photo" : "document";
       const res = (await onUploaded(path, kind)) as { error?: string } | undefined;
       if (res?.error) setError(t.has(res.error) ? t(res.error) : t("unknown"));
-      router.refresh();
     }
+    router.refresh();
     setBusy(false);
     if (input.current) input.current.value = "";
   }
 
   return (
     <div>
-      <input ref={input} type="file" accept={accept} className="hidden" onChange={onChange} />
+      <input ref={input} type="file" accept={accept} multiple={multiple} className="hidden" onChange={onChange} />
       <button type="button" className="btn-secondary" disabled={busy} onClick={() => input.current?.click()}>
         {busy ? "…" : label}
       </button>

@@ -9,6 +9,7 @@ import { PageTitle, Stat } from "@/components/ui";
 import { DealList } from "@/components/deal-list";
 import { NextActions } from "@/components/next-actions";
 import { WorkshopCover } from "@/components/illustrations";
+import { InstallHint } from "@/components/install-hint";
 import type { Deal, EscrowTx, PlatformSettings, Stage, Workshop } from "@/lib/types";
 
 export default async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
@@ -79,6 +80,8 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
       >
         {t("hello", { name: profile.full_name ?? "" })}
       </PageTitle>
+
+      <InstallHint />
 
       {role === "contractor" && workshop?.status !== "verified" && (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-wood-50 p-4 text-sm ring-1 ring-wood-100">

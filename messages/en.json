@@ -15,7 +15,8 @@
     "adminDisputes": "Disputes",
     "adminUsers": "Users",
     "notifications": "Notifications",
-    "home": "Home"
+    "home": "Home",
+    "adminPartners": "Partners"
   },
   "roles": {
     "customer": "Customer",
@@ -87,7 +88,10 @@
       "a3": "You do not sign the act and open a dispute. An independent expert checks the work against the criteria agreed before the start and decides who gets paid what.",
       "q4": "Can I change something along the way?",
       "a4": "Before the item is made — yes, free revisions within the window. After production, changes are a separate paid extra job."
-    }
+    },
+    "kitchenCalcCta": "How much does a custom kitchen cost? Find out in a minute.",
+    "kitchenCalcBtn": "Kitchen calculator",
+    "trustLink": "How we check workshops and keep the money"
   },
   "auth": {
     "signInTitle": "Sign in to Senim",
@@ -245,7 +249,15 @@
     "save": "Save",
     "saved": "Saved",
     "portfolio": "Portfolio",
-    "addPhoto": "Add photo"
+    "addPhoto": "Add photo",
+    "logo": "Logo",
+    "logoHint": "A square image shown in the catalogue.",
+    "uploadLogo": "Upload logo",
+    "portfolioHint": "Your best work: the first photo becomes the catalogue cover. You can select several.",
+    "removePhoto": "Remove photo",
+    "translate": "Translate description into 3 languages",
+    "translateHint": "The AI assistant translates the filled-in description into Kazakh, Russian and English.",
+    "translated": "Description translated."
   },
   "newDeal": {
     "title": "New deal",
@@ -258,7 +270,14 @@
     "address": "Site address",
     "total": "Estimated amount, ₸",
     "useTemplates": "Split into standard stages: measurement → design and materials purchase → production → delivery and installation (stages can be edited)",
-    "create": "Create draft"
+    "create": "Create draft",
+    "aiTitle": "Describe the order — the assistant drafts the deal",
+    "aiSub": "Write in your own words: what furniture, sizes, materials, wishes. The assistant proposes stages, amounts and acceptance criteria, and you review and edit everything.",
+    "aiPlaceholder": "E.g. L-shaped kitchen 3.2 by 1.8 m, light green MDF enamel fronts, stone countertop, Blum hardware, upper cabinets to the ceiling",
+    "aiBudget": "Budget, ₸ (if you know it)",
+    "aiCreate": "Draft the deal",
+    "aiNote": "The draft is editable: until both parties sign, every stage can be changed.",
+    "manualTitle": "Or fill it in manually"
   },
   "invite": {
     "title": "Deal invitation",
@@ -338,7 +357,8 @@
     "progress": "Stages accepted: {done} of {total}",
     "barPaid": "Paid to workshop",
     "barHeld": "In the bank",
-    "barRefunded": "Refunded"
+    "barRefunded": "Refunded",
+    "reviewPhotos": "Photos of the finished furniture"
   },
   "stage": {
     "stage": "Stage",
@@ -401,7 +421,8 @@
     "editResetsSignatures": "Saving changes resets both parties' signatures.",
     "save": "Save stage",
     "delete": "Delete stage",
-    "deleteConfirm": "Delete the stage?"
+    "deleteConfirm": "Delete the stage?",
+    "openAct": "Open act"
   },
   "expert": {
     "title": "My disputes",
@@ -452,7 +473,14 @@
     "users": "Users",
     "blocked": "Blocked",
     "block": "Block",
-    "unblock": "Unblock"
+    "unblock": "Unblock",
+    "tgReady": "Bot @{bot} is configured. Press to connect notifications.",
+    "tgConnect": "Connect the bot",
+    "tgConnected": "Done: the bot is connected, notifications are on.",
+    "tgMissing": "TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME and TELEGRAM_SECRET are not set in Vercel.",
+    "aiTitle": "AI assistant",
+    "aiOn": "On: deal drafting and description translation (up to 20 requests a day per user).",
+    "aiOff": "Off: set ANTHROPIC_API_KEY in Vercel."
   },
   "notifications": {
     "title": "Notifications",
@@ -545,12 +573,20 @@
     "email_rate_limit": "Too many emails in a short time. Wait an hour or ask the admin to turn off email confirmation.",
     "user_already_exists": "This email is already registered. Sign in or use another address.",
     "email_address_invalid": "This email can't be used. Check the address or use another one.",
-    "signup_disabled": "Sign-up is currently disabled. Contact the administrator."
+    "signup_disabled": "Sign-up is currently disabled. Contact the administrator.",
+    "ai_disabled": "The AI assistant is not connected yet.",
+    "ai_too_short": "Please describe it in more detail — at least a couple of sentences.",
+    "ai_limit": "Today's assistant request limit is used up.",
+    "ai_failed": "The assistant could not prepare an answer. Rephrase or fill it in manually.",
+    "telegram_not_configured": "The Telegram bot is not configured in Vercel.",
+    "telegram_failed": "Telegram rejected the setup. Check the bot token."
   },
   "footer": {
     "tagline": "Safe deals with furniture workshops",
     "bank": "Funds are held by a partner bank",
-    "city": "Astana"
+    "city": "Astana",
+    "trustLink": "How we protect you",
+    "calcLink": "Kitchen calculator"
   },
   "calc": {
     "eyebrow": "Calculator",
@@ -577,5 +613,144 @@
       "rework": "Rework “{stage}”",
       "wait_customer": "Waiting for acceptance of “{stage}”"
     }
+  },
+  "partners": {
+    "title": "Partners & developers",
+    "sub": "Links for developers and residential complexes: see how many people came and how many deals they made.",
+    "add": "New partner",
+    "name": "Name (developer)",
+    "rc": "Residential complex",
+    "code": "Link code, e.g. zhk-nurly",
+    "codeHint": "Latin letters, digits and hyphens, 3–40 characters. The link looks like site/r/code.",
+    "create": "Create",
+    "added": "Partner created",
+    "empty": "No partners yet.",
+    "users": "sign-ups",
+    "withDeal": "with a deal",
+    "completed": "completed"
+  },
+  "trust": {
+    "title": "How Senim protects your money",
+    "sub": "We check every workshop, keep the money in a bank and pay only for accepted work.",
+    "checksTitle": "What we check",
+    "checks": {
+      "bin": {
+        "title": "BIN registration",
+        "text": "The workshop is an active sole trader or LLP matching the state register."
+      },
+      "tax": {
+        "title": "Tax debt",
+        "text": "No large tax debts that could get accounts frozen."
+      },
+      "court": {
+        "title": "Court cases",
+        "text": "No series of customer lawsuits or non-delivery disputes."
+      },
+      "rating": {
+        "title": "Deal-based rating",
+        "text": "Only customers of completed deals can rate — no fake reviews."
+      },
+      "exclude": {
+        "title": "Removal for failure",
+        "text": "A workshop that fails a deal is removed from the catalogue."
+      }
+    },
+    "moneyTitle": "Your money's journey",
+    "money": {
+      "m1": "You reserve the full amount in the partner bank's nominee account ({bank}). Neither Senim nor the workshop can spend it.",
+      "m2": "The workshop completes a stage and uploads photos, receipts or documents.",
+      "m3": "You check the work against the criteria and sign the act. If you stay silent for {silent} h, an expert accepts a critical stage.",
+      "m4": "The bank pays the workshop for that stage within {hours} h. The rest stays in the bank."
+    },
+    "disputeTitle": "If something goes wrong",
+    "disputeText": "Open a dispute instead of signing the act. A randomly assigned technical expert checks the work against the contract criteria and within {days} business days decides: pay the workshop, refund you, or split. Their fee is fixed and does not depend on the decision.",
+    "actsTitle": "Acts and history",
+    "actsText": "Every accepted stage gets an act with a number, amount and criteria. Chat and deal history cannot be edited and serve as evidence.",
+    "cta": "Choose a verified workshop"
+  },
+  "kitchenCalc": {
+    "title": "Kitchen calculator",
+    "sub": "An approximate price of a custom kitchen in Astana. The workshop names the exact price after measuring.",
+    "length": "Kitchen length",
+    "layout": "Layout",
+    "layouts": {
+      "straight": "Straight",
+      "corner": "L-shaped",
+      "u_shape": "U-shaped"
+    },
+    "facade": "Fronts",
+    "facades": {
+      "ldsp": "Chipboard",
+      "mdf_film": "MDF foil",
+      "mdf_enamel": "MDF enamel",
+      "veneer": "Veneer / solid wood"
+    },
+    "countertop": "Countertop",
+    "tops": {
+      "ldsp": "Chipboard",
+      "stone": "Solid surface",
+      "quartz": "Quartz"
+    },
+    "toCeiling": "Upper cabinets to the ceiling",
+    "premium": "Blum / Hettich hardware",
+    "install": "Delivery and installation",
+    "result": "Approximate price",
+    "cabinets": "Cabinets and fronts",
+    "disclaimer": "A guide based on average prices, not a workshop quote. The final amount is fixed in the deal after measuring.",
+    "cta": "Find a kitchen workshop"
+  },
+  "act": {
+    "back": "Back to deal",
+    "print": "Print / PDF",
+    "printHint": "To save a PDF, press “Print / PDF” and choose “Save as PDF”.",
+    "platform": "Safe deal platform",
+    "number": "Act No.",
+    "title": "Stage acceptance act",
+    "subtitle": "Stage: {stage}",
+    "deal": "Deal",
+    "customer": "Customer",
+    "contractor": "Contractor",
+    "bin": "BIN",
+    "stage": "Stage",
+    "basis": "Acceptance basis",
+    "amount": "Stage price",
+    "fee": "Senim fee (from contractor)",
+    "payout": "Payout to contractor",
+    "bank": "Partner bank",
+    "criteria": "Acceptance criteria",
+    "statement": "The stage work is completed and accepted. The parties have no claims on the scope and quality of this stage unless the expert's decision states otherwise.",
+    "signature": "signature",
+    "electronic": "The act was generated in Senim and signed electronically by the party's action on the platform."
+  },
+  "actBasis": {
+    "customer": "Signed by the customer",
+    "auto": "Auto-accepted after the deadline",
+    "receipts": "Paid on materials receipts",
+    "expert": "Technical expert's decision"
+  },
+  "chat": {
+    "placeholder": "Message",
+    "send": "Send",
+    "photo": "Send a photo",
+    "voice": "Record a voice message",
+    "stop": "Stop recording",
+    "recording": "Recording…",
+    "micDenied": "No microphone access. Allow it in your browser settings."
+  },
+  "telegram": {
+    "title": "Telegram notifications",
+    "sub": "Get “stage submitted”, “money paid out” and other events in Telegram.",
+    "linked": "Notifications arrive in your Telegram.",
+    "connect": "Connect Telegram",
+    "disconnect": "Disconnect",
+    "on": "Connected"
+  },
+  "install": {
+    "title": "Install Senim on your phone",
+    "ios": "In Safari tap “Share” → “Add to Home Screen”.",
+    "android": "Add Senim to your home screen — it opens like an app.",
+    "generic": "Open the browser menu and choose “Add to Home screen”.",
+    "install": "Install",
+    "close": "Close"
   }
 }

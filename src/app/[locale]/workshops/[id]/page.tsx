@@ -36,7 +36,13 @@ export default async function WorkshopPage({ params }: { params: Promise<{ local
           ) : null
         }
       >
-        {w.name}
+        <span className="inline-flex items-center gap-3">
+          {w.logo_path && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={supabase.storage.from("public-media").getPublicUrl(w.logo_path).data.publicUrl} alt="" className="h-12 w-12 rounded-xl object-cover ring-1 ring-line" />
+          )}
+          {w.name}
+        </span>
       </PageTitle>
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card space-y-3 lg:col-span-2">
@@ -80,8 +86,13 @@ export default async function WorkshopPage({ params }: { params: Promise<{ local
         <ul className="space-y-2">
           {(reviews ?? []).map((r) => (
             <li key={r.id} className="card text-sm">
-              <div className="font-medium">★ {r.score_overall}</div>
+              <div className="inline-flex items-center gap-1 font-semibold text-wood-700"><Star className="h-4 w-4 fill-current" aria-hidden="true" />{r.score_overall}</div>
               {r.comment && <p className="mt-1 text-ink">{r.comment}</p>}
+              {(r.photos ?? []).length > 0 && (
+                <div className="mt-3">
+                  <Gallery size="sm" items={(r.photos as string[]).map((p) => ({ src: supabase.storage.from("public-media").getPublicUrl(p).data.publicUrl }))} />
+                </div>
+              )}
               <div className="mt-1 text-xs text-muted">{date(r.created_at, locale)}</div>
             </li>
           ))}

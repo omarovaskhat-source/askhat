@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import {
-  Bell, ChartColumn, Gavel, LayoutGrid, LogOut, Scale, Store, Users, FileText, House,
+  Bell, Building2, ChartColumn, Gavel, LayoutGrid, LogOut, Scale, Store, Users, FileText, House,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -46,12 +46,13 @@ export async function Header() {
       { href: "/admin/workshops", label: t("adminWorkshops"), icon: Store },
       { href: "/admin/disputes", label: t("adminDisputes"), icon: Gavel },
       { href: "/admin/users", label: t("adminUsers"), icon: Users },
+      { href: "/admin/partners", label: t("adminPartners"), icon: Building2 },
     );
   if (!role) items.push({ href: "/workshops", label: t("workshops"), icon: LayoutGrid });
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-white/85 backdrop-blur">
+      <header className="sticky top-0 z-30 print:hidden border-b border-line/80 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
           <Link href={viewer ? "/dashboard" : "/"} aria-label="Senim">
             <Logo />
@@ -102,7 +103,7 @@ export async function Header() {
       {/* bottom tab bar on phones */}
       {items.length > 1 && (
         <nav
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur md:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 print:hidden border-t border-line bg-white/95 backdrop-blur md:hidden"
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           <div className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>

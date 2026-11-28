@@ -29,6 +29,7 @@ export interface Workshop {
   categories: FurnitureCategory[];
   description: Partial<Record<AppLocale, string>>;
   portfolio: string[];
+  logo_path: string | null;
   status: WorkshopStatus;
   rating: number | null;
   completed_deals_count: number;
@@ -144,6 +145,7 @@ export interface Message {
   sender_id: string;
   body: string | null;
   attachment_path: string | null;
+  attachment_kind: "photo" | "audio" | "file" | null;
   created_at: string;
 }
 

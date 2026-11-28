@@ -12,8 +12,10 @@ import type {
 } from "@/lib/types";
 import { StageCard } from "./stage-card";
 import { StageEditor } from "./stage-editor";
+import { ChatComposer } from "@/components/chat-composer";
+import { PhotoPicker } from "@/components/photo-picker";
 import {
-  cancelDeal, fundDeal, leaveReview, proposeExtra, sendMessage, signDeal, updateDealTerms,
+  cancelDeal, fundDeal, leaveReview, proposeExtra, signDeal, updateDealTerms, sendChatText, sendChatMedia,
 } from "./actions";
 
 export default async function DealPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -60,7 +62,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
   const { data: peopleData } = await supabase.from("profiles").select("id, full_name, phone, role").in("id", peopleIds);
   const people = new Map(((peopleData ?? []) as Pick<Profile, "id" | "full_name" | "phone" | "role">[]).map((p) => [p.id, p]));
 
-  const paths = attachments.map((a) => a.storage_path);
+  const paths = [...attachments.map((a) => a.storage_path), ...messages.filter((m) => m.attachment_path).map((m) => m.attachment_path!)];
   const { data: signed } = paths.length
     ? await supabase.storage.from("deal-files").createSignedUrls(paths, 3600)
     : { data: [] };
@@ -289,6 +291,10 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
                   </label>
                 )}
                 <textarea name="comment" className="input" rows={3} placeholder={t("reviewComment")} />
+                <div>
+                  <span className="label">{t("reviewPhotos")}</span>
+                  <PhotoPicker name="photos" prefix={`${me.id}/reviews`} label={t("reviewPhotos")} />
+                </div>
                 <SubmitButton>{t("sendReview")}</SubmitButton>
               </ActionForm>
             </div>
@@ -322,17 +328,27 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
               {messages.map((m) => (
                 <li key={m.id} className={`rounded-xl p-2.5 ${m.sender_id === me.id ? "bg-brand-50" : "bg-paper"}`}>
                   <div className="text-xs text-muted">{nameOf(m.sender_id)} · {dateTime(m.created_at, locale)}</div>
-                  <div className="whitespace-pre-line">{m.body}</div>
+                  {m.body && <div className="whitespace-pre-line">{m.body}</div>}
+                  {m.attachment_path && urls.get(m.attachment_path) && (
+                    m.attachment_kind === "audio" ? (
+                      <audio controls preload="none" src={urls.get(m.attachment_path)!} className="mt-1 w-full" />
+                    ) : /\.(jpe?g|png|webp|gif|heic|avif)$/i.test(m.attachment_path) ? (
+                      <a href={urls.get(m.attachment_path)!} target="_blank" rel="noreferrer" className="mt-1 block">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={urls.get(m.attachment_path)!} alt="" className="max-h-48 rounded-lg object-cover" />
+                      </a>
+                    ) : (
+                      <a href={urls.get(m.attachment_path)!} target="_blank" rel="noreferrer" className="link mt-1 block text-xs">
+                        {m.attachment_path.split("/").pop()}
+                      </a>
+                    )
+                  )}
                 </li>
               ))}
               {messages.length === 0 && <li className="text-muted">{t("chatEmpty")}</li>}
             </ul>
             {deal.status !== "cancelled" && (
-              <ActionForm action={sendMessage} className="flex gap-2">
-                <input type="hidden" name="deal_id" value={deal.id} />
-                <input name="body" className="input" placeholder={t("messagePlaceholder")} required />
-                <SubmitButton>{t("send")}</SubmitButton>
-              </ActionForm>
+              <ChatComposer dealId={deal.id} sendText={sendChatText} sendMedia={sendChatMedia} />
             )}
             <p className="mt-2 text-xs text-muted">{t("chatNote")}</p>
           </section>

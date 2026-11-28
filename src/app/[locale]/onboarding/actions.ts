@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +19,8 @@ export async function completeOnboarding(_: ActionState, formData: FormData): Pr
     p_residential_complex: formData.get("residential_complex") || null,
   });
   if (error) return { error: errorKey(error) };
+  const ref = (await cookies()).get("senim_ref")?.value;
+  if (ref) await supabase.rpc("set_my_partner", { p_code: ref });
   revalidatePath("/", "layout"); // header menu depends on the finished profile
   const locale = String(formData.get("locale") ?? (await getLocale()));
   redirect({ href: formData.get("role") === "contractor" ? "/my-workshop" : "/dashboard", locale });

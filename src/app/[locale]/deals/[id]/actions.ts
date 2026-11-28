@@ -206,7 +206,26 @@ export async function leaveReview(_: ActionState, f: FormData) {
       p_score_timing: num(f, "score_timing") || null,
       p_nps: nps === "" ? null : Number(nps),
       p_comment: str(f, "comment") || null,
+      p_photos: (() => {
+        try { return (JSON.parse(str(f, "photos") || "[]") as string[]).slice(0, 6); } catch { return []; }
+      })(),
     },
     str(f, "deal_id"),
   );
+}
+
+export async function sendChatText(dealId: string, body: string): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("messages").insert({ deal_id: dealId, body: body.slice(0, 4000) });
+  if (error) return { error: errorKey(error) };
+  await refresh(dealId);
+  return { ok: true };
+}
+
+export async function sendChatMedia(dealId: string, path: string, kind: "photo" | "audio"): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("messages").insert({ deal_id: dealId, attachment_path: path, attachment_kind: kind });
+  if (error) return { error: errorKey(error) };
+  await refresh(dealId);
+  return { ok: true };
 }
