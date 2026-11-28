@@ -40,26 +40,26 @@
     "trust3": "Payout within 24 hours",
     "trust3sub": "after the act is signed",
     "howEyebrow": "How it works",
-    "howSub": "Measurement is free and comes before the contract. After signing you pay an advance for design, materials and production, and pay for installation before it starts.",
+    "howSub": "Measurement and the design project are free. After the design is approved the workshop prices the work, you sign the contract together, the materials advance waits in the bank, and the workshop gets full payment after your final acceptance.",
     "stMeasure": {
       "title": "Measurement — free",
       "text": "A craftsman takes measurements. Contract and prices come after."
     },
     "stDesign": {
-      "title": "Design & 3D",
-      "text": "You see the furniture before work starts."
+      "title": "Design project",
+      "text": "Sketches, dimensions, elevations — free, included in the production price."
     },
     "stMaterials": {
-      "title": "Materials",
-      "text": "The workshop buys materials and shows receipts."
+      "title": "Materials advance",
+      "text": "The money waits in the bank; the workshop buys materials and shows receipts."
     },
     "stProduction": {
       "title": "Production",
       "text": "Workshop photos checked against the criteria."
     },
     "stDelivery": {
-      "title": "Delivery & installation",
-      "text": "Sign the final act — the deal is complete."
+      "title": "Installation & acceptance",
+      "text": "You confirm the work — the workshop receives full payment."
     },
     "forCustomers": {
       "title": "For customers",
@@ -174,7 +174,8 @@
     "title": "Deals",
     "new": "New deal",
     "empty": "No deals yet.",
-    "stagesDone": "{done} of {total} accepted"
+    "stagesDone": "{done} of {total} accepted",
+    "finalDeadline": "Final: {date}"
   },
   "dealStatus": {
     "draft": "Draft",
@@ -261,7 +262,7 @@
   },
   "newDeal": {
     "title": "New deal",
-    "contractorNote": "You are creating a draft for a customer. After creating it, send them the invite link.",
+    "contractorNote": "You are creating a request for a customer. No price needed: you will set it after measuring and the design. Send the customer the invite link.",
     "workshop": "Workshop",
     "dealTitle": "Title",
     "titlePlaceholder": "E.g. corner kitchen, 3.2 m",
@@ -269,7 +270,7 @@
     "category": "Category",
     "address": "Site address",
     "total": "Estimated amount, ₸ (refined after measuring)",
-    "useTemplates": "Standard stages: free measurement → design and materials → production → delivery and installation. The contract is signed after measuring; amounts can be changed.",
+    "useTemplates": "Deal path: free measurement → design project (included in the price) → the workshop prices the work → contract → materials advance → production → installation and final acceptance.",
     "create": "Create draft",
     "aiTitle": "Describe the order — the assistant drafts the deal",
     "aiSub": "Write in your own words: what furniture, sizes, materials, wishes. The assistant proposes stages, amounts and acceptance criteria, and you review and edit everything.",
@@ -366,19 +367,34 @@
       "agree": "Contract",
       "advance": "Advance",
       "work": "Work",
-      "done": "Done"
+      "done": "Done",
+      "design": "Design"
     },
     "wait": {
       "customerJoin": "Waiting for the customer to accept the invitation.",
       "measureStart": "Waiting for measurement: {name} should schedule a visit and start the “Measurement” stage.",
       "measureSubmit": "Measurement in progress: {name} will upload the plan and submit the stage.",
       "measureAccept": "Measurement submitted: waiting for the customer ({name}) to confirm.",
-      "bothSign": "Measurement accepted. Review stages and amounts — both parties sign the contract.",
+      "bothSign": "Design approved. Review stages, amounts and deadlines — both parties sign the contract.",
       "sign": "Waiting for signature: {name}.",
-      "advance": "Contract signed. Waiting for the advance from the customer ({name})."
+      "advance": "Contract signed. Waiting for the advance from the customer ({name}).",
+      "designStart": "Measurement accepted. Waiting for {name} to start the design project (free, included in the price).",
+      "designWork": "{name} is preparing sketches and a 3D model with dimensions.",
+      "designAccept": "Sketch ready: waiting for the customer ({name}) to approve.",
+      "pricing": "Design approved. {name} is pricing the work: set stage amounts and durations, then both parties sign the contract."
     },
     "signAfterMeasure": "The contract can be signed after the measurement is accepted.",
-    "fundAdvance": "Advance ({stages}): {amount} + fee {fee} = {total}"
+    "fundAdvance": "Advance ({stages}): {amount} + fee {fee} = {total}",
+    "barHeldFinal": "Awaiting final acceptance",
+    "heldUntilFinal": "awaiting final acceptance",
+    "priceLater": "the workshop prices it after the design",
+    "openContract": "Contract (version {version})",
+    "openSignedContract": "Open contract",
+    "signContract": "Sign the contract (version {version})",
+    "warranty": "Warranty, months",
+    "specialTerms": "Special contract terms",
+    "specialTermsPlaceholder": "E.g. MDF enamel fronts RAL 6019, Blum hardware, waste removal by the workshop",
+    "editContractTerms": "Contract terms: description, address, warranty, special terms"
   },
   "stage": {
     "stage": "Stage",
@@ -447,7 +463,18 @@
     "waitStageFunding": "Waiting for the customer to reserve payment for this stage.",
     "freeBeforeContract": "Free, before the contract",
     "paidBeforeStart": "Paid before the stage starts",
-    "inAdvance": "Part of the advance"
+    "inAdvance": "Part of the advance",
+    "duration": "{n} d",
+    "doneOn": "done {date}",
+    "overdue": "{n} d overdue",
+    "left": "{n} d left",
+    "paidBeforeContract": "Before the contract, paid before the stage",
+    "payoutAtCompletion": "Workshop is paid after the final acceptance",
+    "heldNote": "money held in the bank until the final acceptance",
+    "durationDays": "Duration, days",
+    "payoutMode": "When the workshop is paid",
+    "payoutOnAccept": "Right after the stage is accepted",
+    "daysShort": "d"
   },
   "expert": {
     "title": "My disputes",
@@ -608,7 +635,8 @@
     "telegram_not_configured": "The Telegram bot is not configured in Vercel.",
     "telegram_failed": "Telegram rejected the setup. Check the bot token.",
     "measurement_not_accepted": "First the workshop measures and the customer accepts it — then the contract is signed.",
-    "staff_only": "Available to platform staff only."
+    "staff_only": "Available to platform staff only.",
+    "amounts_missing": "The workshop must price every paid stage before the contract is signed."
   },
   "footer": {
     "tagline": "Safe deals with furniture workshops",
@@ -642,7 +670,8 @@
       "rework": "Rework “{stage}”",
       "wait_customer": "Waiting for acceptance of “{stage}”",
       "fund_stage": "Reserve payment for “{stage}”",
-      "measure": "Do the measurement: “{stage}”"
+      "measure": "Do the measurement: “{stage}”",
+      "price": "Price the stages and set deadlines"
     }
   },
   "partners": {
@@ -788,5 +817,73 @@
     "label": "Test role",
     "apply": "Switch",
     "hint": "Test mode: switch your role to see the site as a customer, workshop or expert."
+  },
+  "schedule": {
+    "title": "Work schedule",
+    "final": "Final deadline: {date}",
+    "daysLeft": "{n, plural, one {# day} other {# days}} left",
+    "daysOver": "{n, plural, one {# day} other {# days}} overdue",
+    "days": "{n} d",
+    "lDone": "accepted",
+    "lWork": "in progress",
+    "lReview": "in review",
+    "lPlanned": "planned",
+    "lOverdue": "overdue",
+    "lToday": "today"
+  },
+  "contract": {
+    "back": "Back to deal",
+    "print": "Print / PDF",
+    "platform": "Safe deal platform",
+    "number": "Contract No.",
+    "version": "Terms version {v}",
+    "title": "Furniture manufacturing and installation contract",
+    "draftNote": "Draft contract: terms may still change until both parties sign the current version.",
+    "s1": "Parties",
+    "customerParty": "Customer: {name}, phone {phone}.",
+    "contractorParty": "Contractor: {name}, BIN {bin}, {city}, represented by {owner}.",
+    "platformParty": "The deal runs through the Senim platform; funds are held in the partner bank's nominee account ({bank}).",
+    "s2": "Subject",
+    "subject": "The Contractor manufactures and installs “{title}” ({category}) at: {address}.",
+    "designIncluded": "Measurement and the design project (dimensions, sketches, elevations) are free; their cost is included in the production price.",
+    "s3": "Price, stages and schedule",
+    "colStage": "Stage",
+    "colDays": "Days",
+    "colDates": "Plan",
+    "colAmount": "Amount",
+    "colPay": "Payment",
+    "colPayout": "Payout",
+    "free": "free",
+    "payAdvance": "advance",
+    "payBefore": "before stage",
+    "payoutFinal": "after final acceptance",
+    "payoutAccept": "after stage acceptance",
+    "total": "Total",
+    "finalDeadline": "Planned completion date: {date}.",
+    "s4": "Payment terms",
+    "payFree": "Stages “{stages}” are done free of charge before the contract.",
+    "payAdvanceText": "Within 3 days of signing the Customer reserves the advance for “{stages}” — {amount} — in the nominee account ({bank}). The Contractor buys materials; the money stays in the bank.",
+    "payLaterText": "Payment for “{stages}” is reserved by the Customer before each of them starts; the Contractor does not start a stage without it.",
+    "payoutText": "The Contractor is paid for stages marked “after final acceptance” only once the Customer confirms the last stage; the payout arrives within {hours} h.",
+    "feesText": "Platform fee: {customer}% for the Customer (added to the reserve) and {contractor}% for the Contractor (deducted from the payout).",
+    "feesWaived": "The deal runs without a platform fee.",
+    "s5": "Materials",
+    "materialsText": "The Contractor buys materials per the agreed specification and uploads receipts and invoices. Substitutions only with the Customer’s consent in the deal chat.",
+    "s6": "Acceptance",
+    "acceptText": "Each stage is accepted by signing an act on the platform against the criteria below. If the Customer does not respond to a submitted critical stage within {silent} h, an independent technical expert carries out the acceptance.",
+    "revFree": "free revisions: {n} within {h} h",
+    "revPaid": "changes only as paid extra work",
+    "s7": "Disputes",
+    "disputeText": "If the Customer disagrees with a stage result, they open a dispute. A randomly assigned independent technical expert checks the work against the contract criteria and within {days} business days decides: pay the Contractor, refund the Customer, split, or send back for rework. Money follows the decision.",
+    "s8": "Warranty",
+    "warrantyText": "The Contractor's warranty on the furniture and installation is {months} months from the final acceptance.",
+    "s9": "Special terms",
+    "noSpecial": "No special terms.",
+    "s10": "Signatures",
+    "signText": "The parties sign electronically on the Senim platform. Any change to the terms creates a new version and requires both parties to sign again.",
+    "customer": "Customer",
+    "contractor": "Contractor",
+    "signedAt": "Signed {at} (version {v})",
+    "notSigned": "Not signed yet"
   }
 }

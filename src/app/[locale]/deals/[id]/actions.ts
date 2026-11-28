@@ -53,7 +53,13 @@ export async function updateDealTerms(_: ActionState, f: FormData): Promise<Acti
   const dealId = str(f, "deal_id");
   const { error } = await supabase
     .from("deals")
-    .update({ title: str(f, "title"), description: str(f, "description") || null, address: str(f, "address") || null })
+    .update({
+      title: str(f, "title"),
+      description: str(f, "description") || null,
+      address: str(f, "address") || null,
+      warranty_months: Math.min(Math.max(num(f, "warranty_months") || 0, 0), 120),
+      special_terms: str(f, "special_terms").slice(0, 4000) || null,
+    })
     .eq("id", dealId);
   if (error) return { error: errorKey(error) };
   await refresh(dealId);
@@ -77,6 +83,8 @@ function stageFields(f: FormData) {
     auto_accept_after_hours: isCritical || !autoAccept ? null : autoAccept,
     payout_on_submit: !isCritical && f.get("payout_on_submit") === "on",
     in_advance: f.get("in_advance") === "on",
+    duration_days: Math.min(Math.max(num(f, "duration_days") || 7, 1), 365),
+    payout_mode: str(f, "payout_mode") === "at_completion" ? "at_completion" : "on_accept",
   };
 }
 

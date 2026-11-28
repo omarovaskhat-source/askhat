@@ -115,7 +115,6 @@ async function expectText(page, text) {
   await c.getByText(workshopName).click();
   await c.getByRole("link", { name: "Предложить сделку" }).click();
   await c.fill("#title", "Угловая кухня 3,2 м");
-  await c.fill("#total", "1000000");
   await c.getByRole("button", { name: "Создать черновик" }).click();
   await c.waitForURL(/\/deals\/[0-9a-f-]{36}$/);
   const dealUrl = c.url().replace(/^https?:\/\/[^/]+/, "");
@@ -139,11 +138,47 @@ async function expectText(page, text) {
   await expectText(c, "Замер принят");
   step("free measurement done before the contract");
 
+  // free design project before the contract
+  await k.reload();
+  await k.getByRole("button", { name: "Начать этап" }).first().click();
+  await k.locator('article input[type="file"]').first().waitFor({ state: "attached" });
+  await k.locator('article input[type="file"]').first().setInputFiles({
+    name: "sketch.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 sketch"),
+  });
+  await expectText(k, "sketch.pdf");
+  await k.getByRole("button", { name: "Сдать этап" }).click();
+  await expectText(k, "Сдан на приёмку");
+  await c.reload();
+  await expectText(c, "Эскиз готов");
+  await c.getByRole("button", { name: "Принять и подписать акт" }).click();
+  await expectText(c, "рассчитывает стоимость");
+  await expectText(c, "График работ");
+  step("free design project approved before the contract");
+
+  // workshop prices the stages after the design
+  await k.reload();
+  for (const [name, amount] of [["Закупка материалов", "400000"], ["Изготовление", "450000"], ["Доставка и монтаж", "150000"]]) {
+    const box = k.locator("details", { has: k.locator("summary", { hasText: name }) });
+    await box.locator("summary").click();
+    await box.locator('input[name="amount"]').fill(amount);
+    await box.getByRole("button", { name: "Сохранить этап" }).click();
+    await box.getByText("Сохранено").waitFor();
+  }
+  step("workshop priced the stages");
+
+  // contract page
+  await c.goto(`${BASE}${dealUrl}/contract`);
+  await expectText(c, "Договор на изготовление и монтаж мебели");
+  await expectText(c, "1 000 000");
+  await shot(c, "02b-contract");
+  await c.goto(`${BASE}${dealUrl}`);
+  step("contract page shows prices and terms");
+
   // both sign
-  await c.getByRole("button", { name: /Подписать версию/ }).click();
+  await c.getByRole("button", { name: /Подписать договор/ }).click();
   await expectText(c, "Ждёт подписи");
   await k.reload();
-  await k.getByRole("button", { name: /Подписать версию/ }).click();
+  await k.getByRole("button", { name: /Подписать договор/ }).click();
   await expectText(k, "Ждёт резервирования");
   step("both parties signed the same version after measuring");
 
@@ -153,7 +188,7 @@ async function expectText(page, text) {
   await c.getByRole("button", { name: "Зарезервировать (тест)" }).click();
   await expectText(c, "В работе");
   await expectText(c, "Зарезервировать оплату этапа");
-  step("customer reserved the advance; delivery is paid later");
+  step("customer reserved the materials advance; later stages are paid when due");
 
   // contractor: design stage, upload, submit
   await k.reload();
@@ -172,9 +207,9 @@ async function expectText(page, text) {
   await shot(c, "03-stage-submitted");
   await c.getByRole("button", { name: "Принять и подписать акт" }).click();
   await expectText(c, "Акт SNM-");
-  await expectText(c, "Выплата цеху");
+  await expectText(c, "ждёт финальной приёмки");
   await shot(c, "04-stage-accepted");
-  step("customer accepted: act signed, payout scheduled");
+  step("materials accepted: act signed, money held until the final acceptance");
 
   // printable act
   await c.getByRole("link", { name: /Открыть акт/ }).first().click();

@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, Clock, Ruler, Hammer, Handshake, Hourglass, Landmark, PenTool, Star, CircleCheck, Plus, Wrench } from "lucide-react";
+import { ArrowRight, Calculator, Clock, Ruler, Hammer, Handshake, Hourglass, Landmark, PenTool, Star, CircleCheck, Plus, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { dateTime } from "@/lib/format";
@@ -7,7 +7,7 @@ import type { NextAction } from "@/lib/next-actions";
 
 const ICON: Record<NextAction["kind"], LucideIcon> = {
   sign: PenTool, fund: Landmark, accept: CircleCheck, approve_extra: Plus, fund_extra: Landmark,
-  review: Star, start: Hammer, submit: Handshake, rework: Wrench, wait_customer: Hourglass, fund_stage: Landmark, measure: Ruler,
+  review: Star, start: Hammer, submit: Handshake, rework: Wrench, wait_customer: Hourglass, fund_stage: Landmark, measure: Ruler, price: Calculator,
 };
 
 export async function NextActions({ actions, locale }: { actions: NextAction[]; locale: string }) {

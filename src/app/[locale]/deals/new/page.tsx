@@ -46,7 +46,6 @@ export default async function NewDealPage({
               ))}
             </select>
             <textarea name="ai_description" rows={4} className="input" placeholder={t("aiPlaceholder")} required minLength={15} maxLength={4000} />
-            <input name="ai_budget" type="number" min={0} step={1} className="input" placeholder={t("aiBudget")} />
             <div className="[&>button]:w-full [&>button]:bg-white [&>button]:text-brand-700 sm:[&>button]:w-auto">
               <SubmitButton>{t("aiCreate")}</SubmitButton>
             </div>
@@ -87,10 +86,7 @@ export default async function NewDealPage({
               <input id="address" name="address" className="input" />
             </div>
           </div>
-          <div>
-            <label className="label" htmlFor="total">{t("total")}</label>
-            <input id="total" name="total" type="number" min={1} step={1} className="input" required />
-          </div>
+
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="use_templates" defaultChecked className="mt-1" />
             <span>{t("useTemplates")}</span>

@@ -37,10 +37,10 @@ The customer describes an order in their own words. Turn it into a draft deal wi
 measure, design (3D project and specification), materials (purchase on receipts), production (in the workshop), delivery (delivery and installation).
 Acceptance criteria are what an independent technical expert will later check in a dispute, so make each one concrete and verifiable
 (dimensions, materials, hardware brand, colour, finish quality), with how it is checked (photo, document, on-site check).
-If the customer gives a budget, keep the total close to it; otherwise estimate typical Astana prices in KZT.
+Do not set prices: the workshop prices the stages after measuring and the design. Leave share_percent as a rough split only.
 Do not invent facts the customer did not give: put open points into "questions". Reply in the customer's language.`;
 
-export async function draftDeal(description: string, locale: Lang, budget?: number): Promise<DealDraft | null> {
+export async function draftDeal(description: string, locale: Lang): Promise<DealDraft | null> {
   const res = await anthropic().beta.messages.parse({
     model: MODEL,
     max_tokens: 4000,
@@ -51,7 +51,7 @@ export async function draftDeal(description: string, locale: Lang, budget?: numb
     messages: [
       {
         role: "user",
-        content: `Interface language: ${LANG[locale]}.\nBudget: ${budget ? `${budget} KZT` : "not given"}.\nOrder description:\n${description}`,
+        content: `Interface language: ${LANG[locale]}.\nOrder description:\n${description}`,
       },
     ],
   });

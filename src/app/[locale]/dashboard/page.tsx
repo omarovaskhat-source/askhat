@@ -50,7 +50,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
     silentHours: settings?.silent_acceptance_hours ?? 72,
   });
 
-  const sum = (f: (x: EscrowTx) => boolean) => txs.filter(f).reduce((a, x) => a + Number(x.amount), 0);
+  const sum = (f: (x: EscrowTx) => boolean) => txs.filter((x) => x.status !== "held" && x.status !== "cancelled").filter(f).reduce((a, x) => a + Number(x.amount), 0);
   const released = sum((x) => x.type === "release" && x.party === "contractor");
   const inEscrow = sum((x) => x.type === "deposit") - released - sum((x) => x.type === "refund") - sum((x) => x.type === "fee");
 
@@ -161,7 +161,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
           </div>
           <section>
             <h2 className="mb-3 text-lg font-bold">{t("myDeals")}</h2>
-            <DealList deals={deals} locale={locale} stages={stages} />
+            <DealList deals={deals} locale={locale} stages={stages} deps={(depsData ?? []) as { stage_id: string; depends_on_stage_id: string }[]} />
           </section>
         </>
       )}

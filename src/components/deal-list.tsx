@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { FileText, Hammer } from "lucide-react";
+import { FileText, Flag, Hammer } from "lucide-react";
+import { planSchedule } from "@/lib/schedule";
 import { Link } from "@/i18n/navigation";
 import { money, date } from "@/lib/format";
 import { Badge, Empty, dealTone } from "./ui";
@@ -17,10 +18,12 @@ export async function DealList({
   deals,
   locale,
   stages = [],
+  deps = [],
 }: {
   deals: (Deal & { workshops: { name: string } | null })[];
   locale: string;
   stages?: Stage[];
+  deps?: { stage_id: string; depends_on_stage_id: string }[];
 }) {
   const t = await getTranslations("deals");
   const ts = await getTranslations("dealStatus");
@@ -31,6 +34,8 @@ export async function DealList({
       {deals.map((d) => {
         const own = stages.filter((s) => s.deal_id === d.id && (s.kind === "regular" || s.is_funded)).sort((a, b) => a.position - b.position);
         const done = own.filter((s) => s.closed_at).length;
+        const sched = own.length ? planSchedule(own, deps, d.created_at) : null;
+        const late = sched ? [...sched.plan.values()].some((p) => p.overdue) : false;
         const current = own.find((s) => s.status === "submitted" || s.status === "disputed") ?? own.find((s) => s.status === "in_progress");
         return (
           <li key={d.id}>
@@ -61,6 +66,12 @@ export async function DealList({
                     {t("stagesDone", { done, total: own.length })}
                     {current && <> · {current.title}: <b className="font-medium text-ink">{tss(current.status)}</b></>}
                   </span>
+                  {sched?.finalDeadline && d.status !== "completed" && d.status !== "cancelled" && (
+                    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${late ? "text-red-600" : "text-wood-700"}`}>
+                      <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t("finalDeadline", { date: date(sched.finalDeadline.toISOString(), locale) })}
+                    </span>
+                  )}
                 </div>
               )}
             </Link>

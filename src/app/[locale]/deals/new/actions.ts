@@ -12,7 +12,6 @@ export async function createDeal(_: ActionState, formData: FormData): Promise<Ac
   } = await supabase.auth.getUser();
   if (!user) return { error: "not_authenticated" };
   const asCustomer = formData.get("as") === "customer";
-  const total = Number(String(formData.get("total") ?? "").replace(/\s/g, ""));
 
   const { data: deal, error } = await supabase
     .from("deals")
@@ -28,8 +27,9 @@ export async function createDeal(_: ActionState, formData: FormData): Promise<Ac
     .single();
   if (error || !deal) return { error: errorKey(error) };
 
-  if (formData.get("use_templates") === "on" && total > 0) {
-    const { error: tplError } = await supabase.rpc("apply_stage_templates", { p_deal: deal.id, p_total: total });
+  // no price at request time: the workshop prices the stages after measuring and the design
+  if (formData.get("use_templates") === "on") {
+    const { error: tplError } = await supabase.rpc("apply_stage_templates", { p_deal: deal.id, p_total: 0 });
     if (tplError) return { error: errorKey(tplError) };
   }
   redirect({ href: `/deals/${deal.id}`, locale: await getLocale() });
@@ -45,7 +45,6 @@ export async function createDealWithAI(_: ActionState, formData: FormData): Prom
   if (!user) return { error: "not_authenticated" };
   const description = String(formData.get("ai_description") ?? "").trim();
   if (description.length < 15) return { error: "ai_too_short" };
-  const budget = Number(String(formData.get("ai_budget") ?? "").replace(/\s/g, "")) || undefined;
 
   const { data: allowed } = await supabase.rpc("ai_consume", { p_kind: "deal_draft", p_daily_limit: 20 });
   if (!allowed) return { error: "ai_limit" };
@@ -53,14 +52,13 @@ export async function createDealWithAI(_: ActionState, formData: FormData): Prom
   const locale = await getLocale();
   let draft;
   try {
-    draft = await draftDeal(description.slice(0, 4000), locale as "ru" | "kk" | "en", budget);
+    draft = await draftDeal(description.slice(0, 4000), locale as "ru" | "kk" | "en");
   } catch (e) {
     console.error("ai draft failed", e);
     return { error: "ai_failed" };
   }
   if (!draft) return { error: "ai_failed" };
 
-  const total = Math.max(Math.round(budget ?? draft.total_estimate_kzt), 1000);
   const questions = draft.questions.length ? `\n\n${draft.questions.map((q) => `• ${q}`).join("\n")}` : "";
   const { data: deal, error } = await supabase
     .from("deals")
@@ -75,24 +73,13 @@ export async function createDealWithAI(_: ActionState, formData: FormData): Prom
     .single();
   if (error || !deal) return { error: errorKey(error) };
 
-  const { data: stages, error: tplError } = await supabase.rpc("apply_stage_templates", { p_deal: deal.id, p_total: total });
+  const { data: stages, error: tplError } = await supabase.rpc("apply_stage_templates", { p_deal: deal.id, p_total: 0 });
   if (tplError) return { error: errorKey(tplError) };
 
-  // Re-split the amount by the assistant's shares and put its acceptance criteria on each stage.
-  const all = (stages ?? []) as { id: string; template_code: string; amount: number }[];
-  for (const st of all.filter((x) => Number(x.amount) === 0)) {
+  // the assistant drafts acceptance criteria; prices come from the workshop after the design
+  for (const st of (stages ?? []) as { id: string; template_code: string }[]) {
     const d = draft.stages.find((x) => x.template_code === st.template_code);
     if (d) await supabase.from("deal_stages").update({ acceptance_criteria: d.criteria.slice(0, 6) }).eq("id", st.id);
-  }
-  const list = all.filter((x) => Number(x.amount) > 0); // free stages (measurement) stay free
-  const shareSum = draft.stages.filter((s) => list.some((x) => x.template_code === s.template_code)).reduce((a, s) => a + Math.max(s.share_percent, 0), 0) || 100;
-  let allocated = 0;
-  for (const [i, st] of list.entries()) {
-    const d = draft.stages.find((x) => x.template_code === st.template_code);
-    if (!d) continue;
-    const amount = i === list.length - 1 ? total - allocated : Math.max(Math.round((total * d.share_percent) / shareSum / 1000) * 1000, 1000);
-    allocated += amount;
-    await supabase.from("deal_stages").update({ amount, acceptance_criteria: d.criteria.slice(0, 6) }).eq("id", st.id);
   }
   redirect({ href: `/deals/${deal.id}`, locale });
 }

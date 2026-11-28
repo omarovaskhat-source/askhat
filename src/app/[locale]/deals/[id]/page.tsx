@@ -6,13 +6,16 @@ import { createClient } from "@/lib/supabase/server";
 import { dateTime, money } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { Badge, dealTone } from "@/components/ui";
-import { Hourglass, Landmark } from "lucide-react";
+import { FileSignature, Hourglass, Landmark } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import type {
   Act, Attachment, Deal, Dispute, EscrowTx, Message, PlatformSettings, Profile, Stage, StageEvent, Workshop,
 } from "@/lib/types";
 import { StageCard } from "./stage-card";
 import { StageEditor } from "./stage-editor";
 import { ChatComposer } from "@/components/chat-composer";
+import { Gantt } from "@/components/gantt";
+import { planSchedule } from "@/lib/schedule";
 import { PhotoPicker } from "@/components/photo-picker";
 import {
   cancelDeal, fundDeal, leaveReview, proposeExtra, signDeal, updateDealTerms, sendChatText, sendChatMedia,
@@ -83,17 +86,21 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
   const advanceStages = stages.filter((s) => s.kind === "regular" && s.in_advance !== false && !s.is_funded && Number(s.amount) > 0);
   const advanceTotal = advanceStages.reduce((a, s) => a + Number(s.amount), 0);
   const customerFee = deal.fee_waived ? 0 : Math.round(advanceTotal * Number(deal.customer_fee_percent ?? settings.customer_fee_percent)) / 100;
-  const measure = stages.find((s) => s.pre_contract);
-  const measureDone = !measure || !!measure.closed_at;
+  const preStages = stages.filter((s) => s.pre_contract).sort((a, b) => a.position - b.position);
+  const measure = preStages[0];
+  const design = preStages[1];
+  const openPre = preStages.find((s) => !s.closed_at);
+  const measureDone = !openPre;
   const contractorName = nameOf(workshop.owner_id);
   const customerName = deal.customer_id ? nameOf(deal.customer_id) : t("noCustomerYet");
   const phase =
     deal.status === "cancelled" ? -1
     : !deal.customer_id ? 0
-    : !measureDone ? 1
-    : deal.status === "draft" || deal.status === "pending_signature" ? 2
-    : deal.status === "awaiting_funding" ? 3
-    : deal.status === "active" ? 4 : 5;
+    : measure && !measure.closed_at ? 1
+    : design && !design.closed_at ? 2
+    : deal.status === "draft" || deal.status === "pending_signature" ? 3
+    : deal.status === "awaiting_funding" ? 4
+    : deal.status === "active" ? 5 : 6;
   const waiting = (() => {
     if (phase === 0) return t("wait.customerJoin");
     if (phase === 1 && measure) {
@@ -101,24 +108,34 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
       if (measure.status === "in_progress") return t("wait.measureSubmit", { name: `${workshop.name} (${contractorName})` });
       if (measure.status === "submitted") return t("wait.measureAccept", { name: customerName });
     }
-    if (phase === 2) {
+    if (phase === 2 && design) {
+      if (design.status === "draft") return t("wait.designStart", { name: `${workshop.name} (${contractorName})` });
+      if (design.status === "in_progress") return t("wait.designWork", { name: `${workshop.name} (${contractorName})` });
+      if (design.status === "submitted") return t("wait.designAccept", { name: customerName });
+    }
+    const unpriced = stages.some((x) => x.kind === "regular" && !x.pre_contract && Number(x.amount) <= 0);
+    if (phase === 3 && unpriced) return t("wait.pricing", { name: `${workshop.name} (${contractorName})` });
+    if (phase === 3) {
       const c = deal.customer_signed_version === deal.version;
       const w = deal.contractor_signed_version === deal.version;
       if (!c && !w) return t("wait.bothSign");
       if (!w) return t("wait.sign", { name: `${workshop.name} (${contractorName})` });
       if (!c) return t("wait.sign", { name: customerName });
     }
-    if (phase === 3) return t("wait.advance", { name: customerName });
+    if (phase === 4) return t("wait.advance", { name: customerName });
     return null;
   })();
   const countable = stages.filter((x) => x.kind === "regular" || x.is_funded);
   const closedCount = countable.filter((x) => x.closed_at).length;
   const funded = stages.filter((x) => x.is_funded).reduce((a, x) => a + Number(x.amount), 0);
-  const paid = acts.reduce((a, x) => a + Number(x.amount), 0);
+  const heldStageIds = new Set(txs.filter((x) => x.status === "held" && x.stage_id).map((x) => x.stage_id!));
+  const paid = acts.filter((a) => !heldStageIds.has(a.stage_id)).reduce((a, x) => a + Number(x.amount), 0);
+  const heldForFinal = acts.filter((a) => heldStageIds.has(a.stage_id)).reduce((a, x) => a + Number(x.amount), 0);
   const refunded = txs.filter((x) => x.type === "refund").reduce((a, x) => a + Number(x.amount), 0);
-  const held = Math.max(funded - paid - refunded, 0);
+  const held = Math.max(funded - paid - refunded - heldForFinal, 0);
   const pct = (v: number) => (funded > 0 ? `${(100 * v) / funded}%` : "0%");
   const site = await siteUrl();
+  const schedule = planSchedule(stages.filter((x) => x.kind === "regular" || x.is_funded), deps, deal.created_at);
 
   return (
     <div className="space-y-6">
@@ -134,8 +151,8 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
           <Badge tone={dealTone[deal.status]}>{ts(deal.status)}</Badge>
         </div>
         {phase >= 0 && (
-          <ol className="grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label={t("flow.title")}>
-            {(["request", "measure", "agree", "advance", "work", "done"] as const).map((k, i) => (
+          <ol className="grid grid-cols-4 gap-1.5 sm:grid-cols-7" aria-label={t("flow.title")}>
+            {(["request", "measure", "design", "agree", "advance", "work", "done"] as const).map((k, i) => (
               <li key={k} className={`rounded-lg px-2 py-1.5 text-center text-xs font-semibold ${
                 i < phase ? "bg-brand-600 text-white" : i === phase ? "bg-wood-100 text-wood-700 ring-1 ring-wood-300" : "bg-paper text-muted ring-1 ring-line"
               }`}>
@@ -151,7 +168,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
         )}
         {deal.description && <p className="whitespace-pre-line text-sm">{deal.description}</p>}
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div><dt className="text-muted">{t("total")}</dt><dd className="font-semibold">{money(deal.total_amount, locale)}</dd></div>
+          <div><dt className="text-muted">{t("total")}</dt><dd className="font-semibold">{Number(deal.total_amount) > 0 ? money(deal.total_amount, locale) : <span className="font-normal text-wood-700">{t("priceLater")}</span>}</dd></div>
           <div>
             <dt className="text-muted">{t("customerFee")}</dt>
             <dd>{deal.fee_waived ? t("feeWaived") : `${deal.customer_fee_percent ?? settings.customer_fee_percent}%`}</dd>
@@ -170,12 +187,14 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
             </div>
             <div className="flex h-3 overflow-hidden rounded-full bg-paper ring-1 ring-line" aria-hidden="true">
               <div className="bg-brand-600" style={{ width: pct(paid) }} />
+              <div className="bg-wood-500" style={{ width: pct(heldForFinal) }} />
               <div className="bg-wood-300" style={{ width: pct(refunded) }} />
               <div className="bg-brand-200" style={{ width: pct(held) }} />
             </div>
             <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
               <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-brand-600" />{t("barPaid")}: <b className="text-ink">{money(paid, locale)}</b></span>
               <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-brand-200" />{t("barHeld")}: <b className="text-ink">{money(held, locale)}</b></span>
+              {heldForFinal > 0 && <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-wood-500" />{t("barHeldFinal")}: <b className="text-ink">{money(heldForFinal, locale)}</b></span>}
               {refunded > 0 && <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-wood-300" />{t("barRefunded")}: <b className="text-ink">{money(refunded, locale)}</b></span>}
             </div>
           </div>
@@ -202,16 +221,21 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
             <span>
               {t("signContractor")} ({workshop.name}): {deal.contractor_signed_version === deal.version ? "✓" : "—"}
             </span>
+            <Link href={`/deals/${deal.id}/contract`} className="link inline-flex items-center gap-1"><FileSignature className="h-4 w-4" aria-hidden="true" />{t("openContract", { version: deal.version })}</Link>
             {!measureDone && <span className="text-xs font-medium text-wood-700">{t("signAfterMeasure")}</span>}
             {measureDone && isParty && mySignedVersion !== deal.version && (
               <ActionForm action={signDeal}>
                 <input type="hidden" name="deal_id" value={deal.id} />
                 <input type="hidden" name="version" value={deal.version} />
-                <SubmitButton confirm={t("signConfirm")}>{t("sign", { version: deal.version })}</SubmitButton>
+                <SubmitButton confirm={t("signConfirm")}>{t("signContract", { version: deal.version })}</SubmitButton>
               </ActionForm>
             )}
             <span className="text-xs text-muted">{t("signHint")}</span>
           </div>
+        )}
+
+        {!["draft", "pending_signature"].includes(deal.status) && (
+          <Link href={`/deals/${deal.id}/contract`} className="link inline-flex items-center gap-1 text-sm"><FileSignature className="h-4 w-4" aria-hidden="true" />{t("openSignedContract")}</Link>
         )}
 
         {/* funding */}
@@ -253,16 +277,32 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
       <div className="grid gap-6 lg:grid-cols-3">
         {/* ------------------------------------------------ stages */}
         <section className="space-y-3 lg:col-span-2">
+          <Gantt
+            stages={stages.filter((x) => x.kind === "regular" || x.is_funded).sort((a, b) => a.position - b.position)}
+            plan={schedule.plan}
+            rangeStart={schedule.rangeStart}
+            finalDeadline={schedule.finalDeadline}
+            today={schedule.today}
+            locale={locale}
+          />
           <h2 className="text-lg font-semibold">{t("stages")}</h2>
 
           {editable && (
             <details className="card">
-              <summary className="cursor-pointer text-sm font-medium">{t("editTerms")}</summary>
+              <summary className="cursor-pointer text-sm font-medium">{t("editContractTerms")}</summary>
               <ActionForm action={updateDealTerms} className="mt-3 space-y-3">
                 <input type="hidden" name="deal_id" value={deal.id} />
                 <input name="title" defaultValue={deal.title} className="input" required />
                 <textarea name="description" defaultValue={deal.description ?? ""} rows={3} className="input" />
                 <input name="address" defaultValue={deal.address ?? ""} className="input" placeholder={t("address")} />
+                <label className="block">
+                  <span className="label">{t("warranty")}</span>
+                  <input name="warranty_months" type="number" min={0} max={120} defaultValue={deal.warranty_months ?? 12} className="input" />
+                </label>
+                <label className="block">
+                  <span className="label">{t("specialTerms")}</span>
+                  <textarea name="special_terms" rows={4} maxLength={4000} defaultValue={deal.special_terms ?? ""} className="input" placeholder={t("specialTermsPlaceholder")} />
+                </label>
                 <SubmitButton>{t("save")}</SubmitButton>
               </ActionForm>
             </details>
@@ -288,6 +328,8 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
                 isContractor={isContractor}
                 locale={locale}
                 expertName={nameOf(disputes.filter((d) => d.stage_id === s.id).at(-1)?.expert_id ?? null)}
+                plan={schedule.plan.get(s.id) ?? null}
+                heldPayout={heldStageIds.has(s.id)}
               />
             ),
           )}
@@ -362,6 +404,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
                   <li key={x.id} className="flex justify-between gap-2">
                     <span>
                       {t(`tx.${x.type}`)}
+                      {x.status === "held" && <span className="text-xs text-wood-700"> · {t("heldUntilFinal")}</span>}
                       {x.status === "scheduled" && (
                         <span className="text-xs text-amber-700"> · {t("scheduled", { at: dateTime(x.scheduled_at, locale) })}</span>
                       )}

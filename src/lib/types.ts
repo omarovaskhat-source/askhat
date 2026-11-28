@@ -63,6 +63,8 @@ export interface Deal {
   funded_at: string | null;
   completed_at: string | null;
   cancel_reason: string | null;
+  warranty_months?: number;
+  special_terms?: string | null;
   created_at: string;
 }
 
@@ -92,6 +94,8 @@ export interface Stage {
   payout_on_submit: boolean;
   pre_contract?: boolean;
   in_advance?: boolean;
+  duration_days?: number | null;
+  payout_mode?: "on_accept" | "at_completion";
   status: StageStatus;
   is_funded: boolean;
   started_at: string | null;
@@ -158,7 +162,7 @@ export interface EscrowTx {
   type: "deposit" | "release" | "refund" | "fee";
   party: "customer" | "contractor" | "platform";
   amount: number;
-  status: "scheduled" | "completed" | "cancelled";
+  status: "scheduled" | "completed" | "cancelled" | "held";
   scheduled_at: string | null;
   completed_at: string | null;
   created_at: string;

@@ -25,7 +25,7 @@ export async function StageEditor({
       <summary className="cursor-pointer">
         {s ? (
           <span className="font-medium">
-            {s.position}. {s.title} — {Number(s.amount).toLocaleString("ru-RU")} ₸
+            {s.position}. {s.title} — {Number(s.amount).toLocaleString("ru-RU")} ₸{s.duration_days ? ` · ${s.duration_days} ${t("daysShort")}` : ""}
           </span>
         ) : (
           <span className="font-medium text-brand-700">+ {t("addStage")}</span>
@@ -72,6 +72,17 @@ export async function StageEditor({
           <label>
             <span className="label">{t("maxRevisions")}</span>
             <input name="max_free_revisions" type="number" min={0} defaultValue={s?.max_free_revisions ?? 1} className="input" />
+          </label>
+          <label>
+            <span className="label">{t("durationDays")}</span>
+            <input name="duration_days" type="number" min={1} max={365} defaultValue={s?.duration_days ?? 7} className="input" />
+          </label>
+          <label>
+            <span className="label">{t("payoutMode")}</span>
+            <select name="payout_mode" defaultValue={s?.payout_mode ?? "on_accept"} className="input">
+              <option value="on_accept">{t("payoutOnAccept")}</option>
+              <option value="at_completion">{t("payoutAtCompletion")}</option>
+            </select>
           </label>
           <label>
             <span className="label">{t("autoAcceptHours")}</span>

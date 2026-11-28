@@ -7,6 +7,8 @@ import { Gallery } from "@/components/gallery";
 import { Link } from "@/i18n/navigation";
 import { CircleCheck, FileText, Hammer, Hourglass, Package, PenTool, Plus, Ruler, Scale, Truck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { CalendarDays } from "lucide-react";
+import type { StagePlan } from "@/lib/schedule";
 
 const STAGE_ICON: Record<string, LucideIcon> = { measure: Ruler, design: PenTool, materials: Package, production: Hammer, delivery: Truck };
 const IMAGE_RE = /\.(jpe?g|png|webp|gif|heic|avif)$/i;
@@ -19,7 +21,7 @@ import {
 const HOUR = 3600_000;
 
 export async function StageCard({
-  deal, stage: s, stages, deps, attachments, urls, dispute, acts, settings, me, isCustomer, isContractor, locale, expertName,
+  deal, stage: s, stages, deps, attachments, urls, dispute, acts, settings, me, isCustomer, isContractor, locale, expertName, plan, heldPayout,
 }: {
   deal: Deal;
   stage: Stage;
@@ -35,6 +37,8 @@ export async function StageCard({
   isContractor: boolean;
   locale: string;
   expertName: string;
+  plan: StagePlan | null;
+  heldPayout: boolean;
 }) {
   const t = await getTranslations("stage");
   const tss = await getTranslations("stageStatus");
@@ -112,11 +116,25 @@ export async function StageCard({
         </Badge>
         {s.auto_accept_after_hours && <Badge>{t("autoAccept", { hours: s.auto_accept_after_hours })}</Badge>}
         {s.payout_on_submit && <Badge tone="green">{t("payoutOnSubmit")}</Badge>}
-        {s.pre_contract && <Badge tone="green">{t("freeBeforeContract")}</Badge>}
+        {s.pre_contract && <Badge tone="green">{Number(s.amount) > 0 ? t("paidBeforeContract") : t("freeBeforeContract")}</Badge>}
+        {s.payout_mode === "at_completion" && <Badge tone="amber">{t("payoutAtCompletion")}</Badge>}
         {!s.pre_contract && s.kind === "regular" && s.in_advance === false && <Badge tone="amber">{t("paidBeforeStart")}</Badge>}
         {s.auto_accepted && <Badge tone="amber">{t("autoAccepted")}</Badge>}
       </div>
 
+      {plan && (
+        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl px-3 py-2 text-sm ring-1 ${
+          plan.done ? "bg-brand-50 text-brand-700 ring-brand-100" : plan.overdue ? "bg-red-50 text-red-700 ring-red-200" : "bg-paper text-ink ring-line"
+        }`}>
+          <span className="inline-flex items-center gap-1.5 font-semibold"><CalendarDays className="h-4 w-4" aria-hidden="true" />
+            {date(plan.start.toISOString(), locale)} — {date(plan.end.toISOString(), locale)}
+          </span>
+          <span>{t("duration", { n: plan.durationDays })}</span>
+          <span className="font-medium">
+            {plan.done ? t("doneOn", { date: date(s.closed_at, locale) }) : plan.overdue ? t("overdue", { n: -plan.daysLeft }) : t("left", { n: plan.daysLeft })}
+          </span>
+        </div>
+      )}
       {s.description && <p className="whitespace-pre-line text-sm text-ink">{s.description}</p>}
       {myDeps.length > 0 && (
         <p className="text-xs text-muted">
@@ -162,6 +180,7 @@ export async function StageCard({
               fee: money(a.contractor_fee, locale),
             })}
           </span>
+          {heldPayout && <span className="text-wood-700">{t("heldNote")}</span>}
           <span className="inline-flex shrink-0 items-center gap-1 font-semibold"><FileText className="h-3.5 w-3.5" aria-hidden="true" />{t("openAct")}</span>
         </Link>
       ))}
@@ -217,7 +236,7 @@ export async function StageCard({
             </>
           )}
 
-          {deal.status === "active" && s.kind === "regular" && s.status === "draft" && !s.is_funded && (
+          {(deal.status === "active" || preContractLive) && s.kind === "regular" && s.status === "draft" && !s.is_funded && Number(s.amount) > 0 && (
             isCustomer ? (
               <ActionForm action={fundStage}>
                 {hidden}

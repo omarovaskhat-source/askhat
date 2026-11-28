@@ -15,6 +15,8 @@ export default async function DealsPage({ params }: { params: Promise<{ locale: 
   const { data } = await supabase.from("deals").select("*, workshops(name)").order("updated_at", { ascending: false });
   const ids = (data ?? []).map((d) => d.id as string);
   const { data: stages } = ids.length ? await supabase.from("deal_stages").select("*").in("deal_id", ids) : { data: [] };
+  const sids = (stages ?? []).map((x) => x.id as string);
+  const { data: deps } = sids.length ? await supabase.from("stage_dependencies").select("*").in("stage_id", sids) : { data: [] };
   return (
     <div>
       <PageTitle
@@ -26,7 +28,7 @@ export default async function DealsPage({ params }: { params: Promise<{ locale: 
       >
         {t("title")}
       </PageTitle>
-      <DealList deals={(data ?? []) as (Deal & { workshops: { name: string } | null })[]} locale={locale} stages={(stages ?? []) as Stage[]} />
+      <DealList deals={(data ?? []) as (Deal & { workshops: { name: string } | null })[]} locale={locale} stages={(stages ?? []) as Stage[]} deps={(deps ?? []) as { stage_id: string; depends_on_stage_id: string }[]} />
     </div>
   );
 }

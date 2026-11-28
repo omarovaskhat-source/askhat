@@ -5,7 +5,7 @@ export type NextAction = {
   dealTitle: string;
   kind:
     | "sign" | "fund" | "accept" | "approve_extra" | "fund_extra" | "review"
-    | "start" | "submit" | "rework" | "wait_customer" | "fund_stage" | "measure";
+    | "start" | "submit" | "rework" | "wait_customer" | "fund_stage" | "measure" | "price";
   stageTitle?: string;
   deadline?: string | null; // ISO, when something happens automatically
   urgent?: boolean;
@@ -30,15 +30,22 @@ export function nextActions(opts: {
   for (const d of deals) {
     const base = { dealId: d.id, dealTitle: d.title };
     const own = byDeal.get(d.id) ?? [];
-    const measure = own.find((s) => s.pre_contract);
+    const pre = own.filter((s) => s.pre_contract).sort((a, b) => a.position - b.position).find((s) => !s.closed_at);
     const preContract = d.status === "draft" || d.status === "pending_signature";
     const mySigned = role === "customer" ? d.customer_signed_version : d.contractor_signed_version;
-    if (preContract && d.customer_id && measure && !measure.closed_at) {
-      const st = { ...base, stageTitle: measure.title };
-      if (role === "contractor" && measure.status === "draft") out.push({ ...st, kind: "measure" });
-      if (role === "contractor" && measure.status === "in_progress") out.push({ ...st, kind: "submit" });
-      if (role === "customer" && measure.status === "submitted") out.push({ ...st, kind: "accept" });
-      if (role === "contractor" && measure.status === "submitted") out.push({ ...st, kind: "wait_customer" });
+    if (preContract && d.customer_id && pre) {
+      // free measurement / paid design project happen before the contract
+      const st = { ...base, stageTitle: pre.title };
+      if (role === "customer" && !pre.is_funded && Number(pre.amount) > 0) out.push({ ...st, kind: "fund_stage" });
+      else if (role === "contractor" && pre.status === "draft" && pre.is_funded) out.push({ ...st, kind: pre.template_code === "measure" ? "measure" : "start" });
+      if (role === "contractor" && pre.status === "in_progress") out.push({ ...st, kind: pre.revision_count > 0 ? "rework" : "submit" });
+      if (role === "customer" && pre.status === "submitted") out.push({ ...st, kind: "accept" });
+      if (role === "contractor" && pre.status === "submitted") out.push({ ...st, kind: "wait_customer" });
+      continue;
+    }
+    const unpriced = own.some((x) => x.kind === "regular" && !x.pre_contract && Number(x.amount) <= 0);
+    if (preContract && d.customer_id && unpriced) {
+      if (role === "contractor") out.push({ ...base, kind: "price" });
       continue;
     }
     if (preContract && d.customer_id && mySigned !== d.version) {
@@ -79,6 +86,6 @@ export function nextActions(opts: {
       }
     }
   }
-  const order: NextAction["kind"][] = ["accept", "fund", "fund_stage", "sign", "measure", "fund_extra", "approve_extra", "rework", "submit", "start", "review", "wait_customer"];
+  const order: NextAction["kind"][] = ["accept", "fund", "fund_stage", "price", "sign", "measure", "fund_extra", "approve_extra", "rework", "submit", "start", "review", "wait_customer"];
   return out.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || order.indexOf(a.kind) - order.indexOf(b.kind));
 }

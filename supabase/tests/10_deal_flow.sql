@@ -44,8 +44,12 @@ $$;
 grant execute on function test.stage(text, text) to authenticated;
 
 -- this scenario covers the original "everything reserved up front" flow
-update stage_templates set default_share_percent = 2, pre_contract = false, in_advance = true where code = 'measure';
-update stage_templates set in_advance = true where code = 'delivery';
+update stage_templates set pre_contract = false, in_advance = true, fixed_amount = null, payout_mode = 'on_accept';
+update stage_templates set default_share_percent = 2, depends_on = '{}' where code = 'measure';
+update stage_templates set default_share_percent = 8, depends_on = '{measure}', payout_on_submit = false where code = 'design';
+update stage_templates set default_share_percent = 40, depends_on = '{measure}', payout_on_submit = true where code = 'materials';
+update stage_templates set default_share_percent = 35, depends_on = '{design,materials}' where code = 'production';
+update stage_templates set default_share_percent = 15, depends_on = '{production}' where code = 'delivery';
 
 -- ---------------------------------------------------------------- users
 insert into auth.users (id, email, raw_user_meta_data) values
