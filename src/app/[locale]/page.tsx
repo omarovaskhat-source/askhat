@@ -53,15 +53,6 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
             fetchPriority="high"
             className="aspect-[4/3] w-full rounded-3xl object-cover shadow-(--shadow-soft) ring-1 ring-line sm:aspect-[2/1] lg:aspect-[4/3]"
           />
-          <div className="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-white p-3 pr-4 shadow-(--shadow-soft) ring-1 ring-line sm:left-8">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600">
-              <CircleCheck className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div className="text-sm">
-              <div className="font-semibold">{t("floatTitle")}</div>
-              <div className="text-muted">{t("floatSub")}</div>
-            </div>
-          </div>
           <div className="absolute top-4 right-4 hidden items-center gap-2 rounded-2xl bg-white px-3 py-2 text-sm font-semibold shadow-(--shadow-soft) ring-1 ring-line sm:flex">
             <Landmark className="h-4 w-4 text-brand-600" aria-hidden="true" /> {t("floatBank")}
           </div>
