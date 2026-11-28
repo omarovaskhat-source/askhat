@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { LocaleSwitcher } from "./locale-switcher";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
+import { RoleSwitcher } from "./role-switcher";
 import { signOut } from "@/app/[locale]/login/actions";
 
 type Item = { href: string; label: string; icon: LucideIcon };
@@ -66,6 +67,7 @@ export async function Header() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 text-sm">
+            {viewer?.profile.is_staff && <RoleSwitcher role={viewer.profile.role} />}
             <LocaleSwitcher />
             {viewer ? (
               <>

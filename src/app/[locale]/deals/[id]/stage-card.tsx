@@ -201,7 +201,8 @@ export async function StageCard({
                   contractor: s.contractor_approved_at ? "✓" : "—",
                 })}
               </p>
-              {((isCustomer && !s.customer_approved_at) || (isContractor && !s.contractor_approved_at)) && (
+              {(((isCustomer && !(isContractor && me.role === "contractor")) && !s.customer_approved_at) ||
+                ((isContractor && (!isCustomer || me.role === "contractor")) && !s.contractor_approved_at)) && (
                 <ActionForm action={approveExtra}>{hidden}<SubmitButton>{t("approve")}</SubmitButton></ActionForm>
               )}
               {isCustomer && s.customer_approved_at && s.contractor_approved_at && (

@@ -73,7 +73,9 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
   const isParty = isCustomer || isContractor;
   const isAdmin = me.role === "admin";
   const editable = isParty && (deal.status === "draft" || deal.status === "pending_signature");
-  const mySignedVersion = isCustomer ? deal.customer_signed_version : isContractor ? deal.contractor_signed_version : null;
+  // a staff test account can be both sides: the selected role decides which signature is "mine"
+  const signsAsContractor = isContractor && (!isCustomer || me.role === "contractor");
+  const mySignedVersion = signsAsContractor ? deal.contractor_signed_version : isCustomer ? deal.customer_signed_version : null;
 
   const regularTotal = stages.filter((s) => s.kind === "regular").reduce((a, s) => a + Number(s.amount), 0);
   const customerFee = deal.fee_waived ? 0 : Math.round(regularTotal * Number(deal.customer_fee_percent ?? settings.customer_fee_percent)) / 100;

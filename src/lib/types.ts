@@ -15,6 +15,7 @@ export interface Profile {
   phone: string | null;
   locale: AppLocale;
   is_blocked: boolean;
+  is_staff?: boolean;
   onboarded_at: string | null;
   customer_rating: number | null;
   created_at: string;

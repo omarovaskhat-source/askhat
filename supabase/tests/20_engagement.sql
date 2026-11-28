@@ -57,3 +57,30 @@ select test.check((select count(*) from messages where attachment_kind = 'photo'
 
 reset role;
 \echo 'engagement: all checks passed'
+
+-- staff test mode: one account plays both sides
+reset role;
+update profiles set is_staff = true where id = test.id('A');
+set role authenticated;
+select test.act_as('C');
+select test.expect_error($$select switch_my_role('admin')$$, 'staff_only');
+select test.act_as('A');
+select switch_my_role('contractor');
+insert into workshops (owner_id, name, bin) values (test.id('A'), 'Тест-цех админа', '111111111111');
+select switch_my_role('admin');
+select admin_set_workshop_status((select id from workshops where owner_id = test.id('A')), 'verified');
+select switch_my_role('customer');
+insert into deals (customer_id, workshop_id, title) values (test.id('A'), (select id from workshops where owner_id = test.id('A')), 'Самосделка');
+reset role;
+insert into test.ids select 'D3', id from deals where title = 'Самосделка';
+set role authenticated;
+select test.act_as('A');
+select apply_stage_templates(test.id('D3'), 100000);
+select sign_deal(test.id('D3'), (select version from deals where id = test.id('D3')));
+select test.check((select customer_signed_at is not null and contractor_signed_at is null from deals where id = test.id('D3')), 'signed as customer');
+select switch_my_role('contractor');
+select sign_deal(test.id('D3'), (select version from deals where id = test.id('D3')));
+select test.check((select status from deals where id = test.id('D3')) = 'awaiting_funding', 'signed as contractor too');
+select switch_my_role('admin');
+reset role;
+\echo 'staff test mode: all checks passed'

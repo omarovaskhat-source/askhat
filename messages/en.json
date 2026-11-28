@@ -752,5 +752,10 @@
     "generic": "Open the browser menu and choose “Add to Home screen”.",
     "install": "Install",
     "close": "Close"
+  },
+  "testMode": {
+    "label": "Test role",
+    "apply": "Switch",
+    "hint": "Test mode: switch your role to see the site as a customer, workshop or expert."
   }
 }
