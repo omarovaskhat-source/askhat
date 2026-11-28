@@ -43,7 +43,7 @@ export default async function PartnersPage({ params }: { params: Promise<{ local
         <ActionForm action={addPartner} className="grid gap-3 sm:grid-cols-4" successText={t("added")}>
           <input name="name" className="input" placeholder={t("name")} required />
           <input name="rc" className="input" placeholder={t("rc")} />
-          <input name="code" className="input" placeholder={t("code")} pattern="[a-z0-9\-]{3,40}" required />
+          <input name="code" className="input lowercase" placeholder={t("code")} pattern="[A-Za-z0-9\-]{3,40}" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
           <SubmitButton>{t("create")}</SubmitButton>
         </ActionForm>
         <p className="mt-2 text-xs text-muted">{t("codeHint")}</p>
