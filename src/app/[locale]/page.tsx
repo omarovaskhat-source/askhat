@@ -4,7 +4,6 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { KitchenIllustration } from "@/components/illustrations";
 import { FeeCalculator } from "@/components/fee-calculator";
 
 export default async function Landing({ params }: { params: Promise<{ locale: string }> }) {
@@ -45,7 +44,15 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
           </div>
         </div>
         <div className="relative">
-          <KitchenIllustration className="w-full drop-shadow-sm" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/hero-kitchen.webp"
+            alt={t("heroAlt")}
+            width={800}
+            height={401}
+            fetchPriority="high"
+            className="aspect-[4/3] w-full rounded-3xl object-cover shadow-(--shadow-soft) ring-1 ring-line sm:aspect-[2/1] lg:aspect-[4/3]"
+          />
           <div className="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-white p-3 pr-4 shadow-(--shadow-soft) ring-1 ring-line sm:left-8">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600">
               <CircleCheck className="h-5 w-5" aria-hidden="true" />
