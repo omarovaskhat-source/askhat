@@ -5,6 +5,9 @@ import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import type { ActionState } from "@/lib/actions";
 
+// literal class names so Tailwind generates them
+const VARIANT = { primary: "btn-primary", secondary: "btn-secondary", danger: "btn-danger" } as const;
+
 export function SubmitButton({
   children,
   variant = "primary",
@@ -19,7 +22,7 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className={`btn-${variant}`}
+      className={VARIANT[variant]}
       onClick={(e) => {
         if (confirm && !window.confirm(confirm)) e.preventDefault();
       }}
