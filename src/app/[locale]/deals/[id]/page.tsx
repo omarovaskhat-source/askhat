@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { dateTime, money } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { Badge, dealTone } from "@/components/ui";
-import { Landmark } from "lucide-react";
+import { Hourglass, Landmark } from "lucide-react";
 import type {
   Act, Attachment, Deal, Dispute, EscrowTx, Message, PlatformSettings, Profile, Stage, StageEvent, Workshop,
 } from "@/lib/types";
@@ -68,6 +68,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
     : { data: [] };
   const urls = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
 
+  const nameOf = (uid: string | null) => (uid ? people.get(uid)?.full_name ?? "—" : t("system"));
   const isCustomer = deal.customer_id === me.id;
   const isContractor = workshop.owner_id === me.id;
   const isParty = isCustomer || isContractor;
@@ -78,7 +79,38 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
   const mySignedVersion = signsAsContractor ? deal.contractor_signed_version : isCustomer ? deal.customer_signed_version : null;
 
   const regularTotal = stages.filter((s) => s.kind === "regular").reduce((a, s) => a + Number(s.amount), 0);
-  const customerFee = deal.fee_waived ? 0 : Math.round(regularTotal * Number(deal.customer_fee_percent ?? settings.customer_fee_percent)) / 100;
+  // advance = stages reserved right after signing; the rest is reserved before each starts
+  const advanceStages = stages.filter((s) => s.kind === "regular" && s.in_advance !== false && !s.is_funded && Number(s.amount) > 0);
+  const advanceTotal = advanceStages.reduce((a, s) => a + Number(s.amount), 0);
+  const customerFee = deal.fee_waived ? 0 : Math.round(advanceTotal * Number(deal.customer_fee_percent ?? settings.customer_fee_percent)) / 100;
+  const measure = stages.find((s) => s.pre_contract);
+  const measureDone = !measure || !!measure.closed_at;
+  const contractorName = nameOf(workshop.owner_id);
+  const customerName = deal.customer_id ? nameOf(deal.customer_id) : t("noCustomerYet");
+  const phase =
+    deal.status === "cancelled" ? -1
+    : !deal.customer_id ? 0
+    : !measureDone ? 1
+    : deal.status === "draft" || deal.status === "pending_signature" ? 2
+    : deal.status === "awaiting_funding" ? 3
+    : deal.status === "active" ? 4 : 5;
+  const waiting = (() => {
+    if (phase === 0) return t("wait.customerJoin");
+    if (phase === 1 && measure) {
+      if (measure.status === "draft") return t("wait.measureStart", { name: `${workshop.name} (${contractorName})` });
+      if (measure.status === "in_progress") return t("wait.measureSubmit", { name: `${workshop.name} (${contractorName})` });
+      if (measure.status === "submitted") return t("wait.measureAccept", { name: customerName });
+    }
+    if (phase === 2) {
+      const c = deal.customer_signed_version === deal.version;
+      const w = deal.contractor_signed_version === deal.version;
+      if (!c && !w) return t("wait.bothSign");
+      if (!w) return t("wait.sign", { name: `${workshop.name} (${contractorName})` });
+      if (!c) return t("wait.sign", { name: customerName });
+    }
+    if (phase === 3) return t("wait.advance", { name: customerName });
+    return null;
+  })();
   const countable = stages.filter((x) => x.kind === "regular" || x.is_funded);
   const closedCount = countable.filter((x) => x.closed_at).length;
   const funded = stages.filter((x) => x.is_funded).reduce((a, x) => a + Number(x.amount), 0);
@@ -86,7 +118,6 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
   const refunded = txs.filter((x) => x.type === "refund").reduce((a, x) => a + Number(x.amount), 0);
   const held = Math.max(funded - paid - refunded, 0);
   const pct = (v: number) => (funded > 0 ? `${(100 * v) / funded}%` : "0%");
-  const nameOf = (uid: string | null) => (uid ? people.get(uid)?.full_name ?? "—" : t("system"));
   const site = await siteUrl();
 
   return (
@@ -102,6 +133,22 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
           </div>
           <Badge tone={dealTone[deal.status]}>{ts(deal.status)}</Badge>
         </div>
+        {phase >= 0 && (
+          <ol className="grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label={t("flow.title")}>
+            {(["request", "measure", "agree", "advance", "work", "done"] as const).map((k, i) => (
+              <li key={k} className={`rounded-lg px-2 py-1.5 text-center text-xs font-semibold ${
+                i < phase ? "bg-brand-600 text-white" : i === phase ? "bg-wood-100 text-wood-700 ring-1 ring-wood-300" : "bg-paper text-muted ring-1 ring-line"
+              }`}>
+                {i + 1}. {t(`flow.${k}`)}
+              </li>
+            ))}
+          </ol>
+        )}
+        {waiting && (
+          <p className="flex items-center gap-2 rounded-xl bg-wood-50 p-3 text-sm font-medium text-wood-700 ring-1 ring-wood-100">
+            <Hourglass className="h-4 w-4 shrink-0" aria-hidden="true" /> {waiting}
+          </p>
+        )}
         {deal.description && <p className="whitespace-pre-line text-sm">{deal.description}</p>}
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <div><dt className="text-muted">{t("total")}</dt><dd className="font-semibold">{money(deal.total_amount, locale)}</dd></div>
@@ -150,12 +197,13 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
         {(deal.status === "draft" || deal.status === "pending_signature") && (
           <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3 text-sm">
             <span>
-              {t("signCustomer")}: {deal.customer_signed_version === deal.version ? "✓" : "—"}
+              {t("signCustomer")} ({customerName}): {deal.customer_signed_version === deal.version ? "✓" : "—"}
             </span>
             <span>
-              {t("signContractor")}: {deal.contractor_signed_version === deal.version ? "✓" : "—"}
+              {t("signContractor")} ({workshop.name}): {deal.contractor_signed_version === deal.version ? "✓" : "—"}
             </span>
-            {isParty && mySignedVersion !== deal.version && (
+            {!measureDone && <span className="text-xs font-medium text-wood-700">{t("signAfterMeasure")}</span>}
+            {measureDone && isParty && mySignedVersion !== deal.version && (
               <ActionForm action={signDeal}>
                 <input type="hidden" name="deal_id" value={deal.id} />
                 <input type="hidden" name="version" value={deal.version} />
@@ -173,10 +221,11 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
               <ActionForm action={fundDeal} className="flex flex-wrap items-center gap-3">
                 <input type="hidden" name="deal_id" value={deal.id} />
                 <span>
-                  {t("fundBreakdown", {
-                    amount: money(regularTotal, locale),
+                  {t("fundAdvance", {
+                    stages: advanceStages.map((x) => x.title).join(", "),
+                    amount: money(advanceTotal, locale),
                     fee: money(customerFee, locale),
-                    total: money(regularTotal + customerFee, locale),
+                    total: money(advanceTotal + customerFee, locale),
                   })}
                 </span>
                 <SubmitButton>{t("fundMock")}</SubmitButton>
@@ -220,7 +269,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
           )}
 
           {stages.map((s) =>
-            editable && s.kind === "regular" ? (
+            editable && s.kind === "regular" && !s.pre_contract ? (
               <StageEditor key={s.id} deal={deal} stage={s} stages={stages} deps={deps} />
             ) : (
               <StageCard

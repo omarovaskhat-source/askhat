@@ -123,33 +123,49 @@ async function expectText(page, text) {
   await shot(c, "02-deal-draft");
   step("customer created deal with 5 template stages");
 
-  // both sign
-  await c.getByRole("button", { name: /Подписать версию/ }).click();
-  await expectText(c, "Ждёт подписи");
+  // free measurement before the contract
   await k.goto(`${BASE}${dealUrl}`);
-  await k.getByRole("button", { name: /Подписать версию/ }).click();
-  await expectText(k, "Ждёт резервирования");
-  step("both parties signed the same version");
-
-  // mock funding
-  await c.reload();
-  await c.getByRole("button", { name: "Зарезервировать (тест)" }).click();
-  await expectText(c, "В работе");
-  step("customer reserved the full amount (mock)");
-
-  // contractor: start measure, upload, submit
-  await k.reload();
   await k.getByRole("button", { name: "Начать этап" }).first().click();
   await k.locator('article input[type="file"]').first().waitFor({ state: "attached" });
   await k.locator('article input[type="file"]').first().setInputFiles({
-    name: "plan.pdf",
-    mimeType: "application/pdf",
-    buffer: Buffer.from("%PDF-1.4 test plan"),
+    name: "plan.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test plan"),
   });
   await expectText(k, "plan.pdf");
   await k.getByRole("button", { name: "Сдать этап" }).click();
   await expectText(k, "Сдан на приёмку");
-  step("contractor started stage 1, uploaded proof, submitted");
+  await c.reload();
+  await expectText(c, "Замер сдан");
+  await c.getByRole("button", { name: "Принять и подписать акт" }).click();
+  await expectText(c, "Замер принят");
+  step("free measurement done before the contract");
+
+  // both sign
+  await c.getByRole("button", { name: /Подписать версию/ }).click();
+  await expectText(c, "Ждёт подписи");
+  await k.reload();
+  await k.getByRole("button", { name: /Подписать версию/ }).click();
+  await expectText(k, "Ждёт резервирования");
+  step("both parties signed the same version after measuring");
+
+  // advance
+  await c.reload();
+  await expectText(c, "Аванс (");
+  await c.getByRole("button", { name: "Зарезервировать (тест)" }).click();
+  await expectText(c, "В работе");
+  await expectText(c, "Зарезервировать оплату этапа");
+  step("customer reserved the advance; delivery is paid later");
+
+  // contractor: design stage, upload, submit
+  await k.reload();
+  await k.getByRole("button", { name: "Начать этап" }).first().click();
+  await k.locator('article input[type="file"]').first().waitFor({ state: "attached" });
+  await k.locator('article input[type="file"]').first().setInputFiles({
+    name: "design.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 design"),
+  });
+  await expectText(k, "design.pdf");
+  await k.getByRole("button", { name: "Сдать этап" }).click();
+  await expectText(k, "Сдан на приёмку");
+  step("contractor started a paid stage, uploaded proof, submitted");
 
   // customer accepts
   await c.reload();

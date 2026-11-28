@@ -90,6 +90,8 @@ export interface Stage {
   revision_count: number;
   auto_accept_after_hours: number | null;
   payout_on_submit: boolean;
+  pre_contract?: boolean;
+  in_advance?: boolean;
   status: StageStatus;
   is_funded: boolean;
   started_at: string | null;

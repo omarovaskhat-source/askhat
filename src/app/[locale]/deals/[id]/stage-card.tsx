@@ -12,7 +12,7 @@ const STAGE_ICON: Record<string, LucideIcon> = { measure: Ruler, design: PenTool
 const IMAGE_RE = /\.(jpe?g|png|webp|gif|heic|avif)$/i;
 import type { Act, Attachment, Deal, Dispute, PlatformSettings, Profile, Stage } from "@/lib/types";
 import {
-  acceptStage, addAttachment, approveExtra, fundExtra, openDispute, rejectExtra, requestRevision,
+  acceptStage, addAttachment, approveExtra, fundStage, fundExtra, openDispute, rejectExtra, requestRevision,
   resolveDispute, startStage, submitStage,
 } from "./actions";
 
@@ -39,7 +39,8 @@ export async function StageCard({
   const t = await getTranslations("stage");
   const tss = await getTranslations("stageStatus");
   const tr = await getTranslations("resolution");
-  const active = deal.status === "active";
+  const preContractLive = !!s.pre_contract && (deal.status === "draft" || deal.status === "pending_signature") && !!deal.customer_id;
+  const active = deal.status === "active" || preContractLive;
   const now = Date.now();
 
   const myDeps = deps.filter((d) => d.stage_id === s.id).map((d) => stages.find((x) => x.id === d.depends_on_stage_id));
@@ -111,6 +112,8 @@ export async function StageCard({
         </Badge>
         {s.auto_accept_after_hours && <Badge>{t("autoAccept", { hours: s.auto_accept_after_hours })}</Badge>}
         {s.payout_on_submit && <Badge tone="green">{t("payoutOnSubmit")}</Badge>}
+        {s.pre_contract && <Badge tone="green">{t("freeBeforeContract")}</Badge>}
+        {!s.pre_contract && s.kind === "regular" && s.in_advance === false && <Badge tone="amber">{t("paidBeforeStart")}</Badge>}
         {s.auto_accepted && <Badge tone="amber">{t("autoAccepted")}</Badge>}
       </div>
 
@@ -212,6 +215,17 @@ export async function StageCard({
                 <ActionForm action={rejectExtra}>{hidden}<SubmitButton variant="secondary">{t("reject")}</SubmitButton></ActionForm>
               )}
             </>
+          )}
+
+          {deal.status === "active" && s.kind === "regular" && s.status === "draft" && !s.is_funded && (
+            isCustomer ? (
+              <ActionForm action={fundStage}>
+                {hidden}
+                <SubmitButton>{t("fundStage", { amount: money(s.amount, locale) })}</SubmitButton>
+              </ActionForm>
+            ) : (
+              <p className="text-xs text-wood-700">{t("waitStageFunding")}</p>
+            )
           )}
 
           {isContractor && s.status === "draft" && s.is_funded && (

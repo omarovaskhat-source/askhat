@@ -40,10 +40,10 @@
     "trust3": "Payout within 24 hours",
     "trust3sub": "after the act is signed",
     "howEyebrow": "How it works",
-    "howSub": "Each stage is paid separately and only after acceptance. Design and materials run in parallel.",
+    "howSub": "Measurement is free and comes before the contract. After signing you pay an advance for design, materials and production, and pay for installation before it starts.",
     "stMeasure": {
-      "title": "Measurement",
-      "text": "A craftsman visits and takes measurements."
+      "title": "Measurement — free",
+      "text": "A craftsman takes measurements. Contract and prices come after."
     },
     "stDesign": {
       "title": "Design & 3D",
@@ -268,8 +268,8 @@
     "description": "Order description",
     "category": "Category",
     "address": "Site address",
-    "total": "Estimated amount, ₸",
-    "useTemplates": "Split into standard stages: measurement → design and materials purchase → production → delivery and installation (stages can be edited)",
+    "total": "Estimated amount, ₸ (refined after measuring)",
+    "useTemplates": "Standard stages: free measurement → design and materials → production → delivery and installation. The contract is signed after measuring; amounts can be changed.",
     "create": "Create draft",
     "aiTitle": "Describe the order — the assistant drafts the deal",
     "aiSub": "Write in your own words: what furniture, sizes, materials, wishes. The assistant proposes stages, amounts and acceptance criteria, and you review and edit everything.",
@@ -358,7 +358,27 @@
     "barPaid": "Paid to workshop",
     "barHeld": "In the bank",
     "barRefunded": "Refunded",
-    "reviewPhotos": "Photos of the finished furniture"
+    "reviewPhotos": "Photos of the finished furniture",
+    "flow": {
+      "title": "Deal steps",
+      "request": "Request",
+      "measure": "Measure",
+      "agree": "Contract",
+      "advance": "Advance",
+      "work": "Work",
+      "done": "Done"
+    },
+    "wait": {
+      "customerJoin": "Waiting for the customer to accept the invitation.",
+      "measureStart": "Waiting for measurement: {name} should schedule a visit and start the “Measurement” stage.",
+      "measureSubmit": "Measurement in progress: {name} will upload the plan and submit the stage.",
+      "measureAccept": "Measurement submitted: waiting for the customer ({name}) to confirm.",
+      "bothSign": "Measurement accepted. Review stages and amounts — both parties sign the contract.",
+      "sign": "Waiting for signature: {name}.",
+      "advance": "Contract signed. Waiting for the advance from the customer ({name})."
+    },
+    "signAfterMeasure": "The contract can be signed after the measurement is accepted.",
+    "fundAdvance": "Advance ({stages}): {amount} + fee {fee} = {total}"
   },
   "stage": {
     "stage": "Stage",
@@ -422,7 +442,12 @@
     "save": "Save stage",
     "delete": "Delete stage",
     "deleteConfirm": "Delete the stage?",
-    "openAct": "Open act"
+    "openAct": "Open act",
+    "fundStage": "Reserve payment for this stage: {amount}",
+    "waitStageFunding": "Waiting for the customer to reserve payment for this stage.",
+    "freeBeforeContract": "Free, before the contract",
+    "paidBeforeStart": "Paid before the stage starts",
+    "inAdvance": "Part of the advance"
   },
   "expert": {
     "title": "My disputes",
@@ -507,7 +532,9 @@
       "deal_completed": "Deal completed — leave a review",
       "auto_accept_reminder": "The stage will be accepted automatically in 24 h",
       "expert_escalation_reminder": "An expert will carry out the stage acceptance in 24 h",
-      "workshop_status_changed": "Your workshop status changed"
+      "workshop_status_changed": "Your workshop status changed",
+      "stage_funded": "Stage payment reserved",
+      "stage_funding_due": "Time to reserve payment for the next stage"
     }
   },
   "errors": {
@@ -579,7 +606,9 @@
     "ai_limit": "Today's assistant request limit is used up.",
     "ai_failed": "The assistant could not prepare an answer. Rephrase or fill it in manually.",
     "telegram_not_configured": "The Telegram bot is not configured in Vercel.",
-    "telegram_failed": "Telegram rejected the setup. Check the bot token."
+    "telegram_failed": "Telegram rejected the setup. Check the bot token.",
+    "measurement_not_accepted": "First the workshop measures and the customer accepts it — then the contract is signed.",
+    "staff_only": "Available to platform staff only."
   },
   "footer": {
     "tagline": "Safe deals with furniture workshops",
@@ -611,7 +640,9 @@
       "start": "You can start “{stage}”",
       "submit": "Submit “{stage}”",
       "rework": "Rework “{stage}”",
-      "wait_customer": "Waiting for acceptance of “{stage}”"
+      "wait_customer": "Waiting for acceptance of “{stage}”",
+      "fund_stage": "Reserve payment for “{stage}”",
+      "measure": "Do the measurement: “{stage}”"
     }
   },
   "partners": {
@@ -657,7 +688,7 @@
     },
     "moneyTitle": "Your money's journey",
     "money": {
-      "m1": "You reserve the full amount in the partner bank's nominee account ({bank}). Neither Senim nor the workshop can spend it.",
+      "m1": "After the free measurement you sign the contract and reserve an advance in the partner bank's nominee account ({bank}). Neither Senim nor the workshop can spend it.",
       "m2": "The workshop completes a stage and uploads photos, receipts or documents.",
       "m3": "You check the work against the criteria and sign the act. If you stay silent for {silent} h, an expert accepts a critical stage.",
       "m4": "The bank pays the workshop for that stage within {hours} h. The rest stays in the bank."

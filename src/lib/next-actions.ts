@@ -5,7 +5,7 @@ export type NextAction = {
   dealTitle: string;
   kind:
     | "sign" | "fund" | "accept" | "approve_extra" | "fund_extra" | "review"
-    | "start" | "submit" | "rework" | "wait_customer";
+    | "start" | "submit" | "rework" | "wait_customer" | "fund_stage" | "measure";
   stageTitle?: string;
   deadline?: string | null; // ISO, when something happens automatically
   urgent?: boolean;
@@ -29,8 +29,19 @@ export function nextActions(opts: {
 
   for (const d of deals) {
     const base = { dealId: d.id, dealTitle: d.title };
+    const own = byDeal.get(d.id) ?? [];
+    const measure = own.find((s) => s.pre_contract);
+    const preContract = d.status === "draft" || d.status === "pending_signature";
     const mySigned = role === "customer" ? d.customer_signed_version : d.contractor_signed_version;
-    if ((d.status === "draft" || d.status === "pending_signature") && d.customer_id && mySigned !== d.version) {
+    if (preContract && d.customer_id && measure && !measure.closed_at) {
+      const st = { ...base, stageTitle: measure.title };
+      if (role === "contractor" && measure.status === "draft") out.push({ ...st, kind: "measure" });
+      if (role === "contractor" && measure.status === "in_progress") out.push({ ...st, kind: "submit" });
+      if (role === "customer" && measure.status === "submitted") out.push({ ...st, kind: "accept" });
+      if (role === "contractor" && measure.status === "submitted") out.push({ ...st, kind: "wait_customer" });
+      continue;
+    }
+    if (preContract && d.customer_id && mySigned !== d.version) {
       out.push({ ...base, kind: "sign" });
     }
     if (d.status === "awaiting_funding" && role === "customer") out.push({ ...base, kind: "fund" });
@@ -51,6 +62,12 @@ export function nextActions(opts: {
         const urgent = !!deadline && new Date(deadline).getTime() - Date.now() < 24 * HOUR;
         out.push({ ...st, kind: role === "customer" ? "accept" : "wait_customer", deadline, urgent: role === "customer" && urgent });
       }
+      const depsClosed = deps
+        .filter((x) => x.stage_id === s.id)
+        .every((x) => own.find((y) => y.id === x.depends_on_stage_id)?.closed_at);
+      if (role === "customer" && s.kind === "regular" && s.status === "draft" && !s.is_funded && depsClosed) {
+        out.push({ ...st, kind: "fund_stage", urgent: true });
+      }
       if (role === "contractor") {
         if (s.status === "in_progress") out.push({ ...st, kind: s.revision_count > 0 ? "rework" : "submit" });
         if (s.status === "draft" && s.is_funded) {
@@ -62,6 +79,6 @@ export function nextActions(opts: {
       }
     }
   }
-  const order: NextAction["kind"][] = ["accept", "fund", "sign", "fund_extra", "approve_extra", "rework", "submit", "start", "review", "wait_customer"];
+  const order: NextAction["kind"][] = ["accept", "fund", "fund_stage", "sign", "measure", "fund_extra", "approve_extra", "rework", "submit", "start", "review", "wait_customer"];
   return out.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || order.indexOf(a.kind) - order.indexOf(b.kind));
 }

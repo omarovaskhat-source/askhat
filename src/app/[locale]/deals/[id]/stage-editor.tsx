@@ -21,7 +21,7 @@ export async function StageEditor({
   const criteria = (s?.acceptance_criteria ?? []).map((c) => (c.method ? `${c.item} | ${c.method}` : c.item)).join("\n");
 
   return (
-    <details className="card" open={!s}>
+    <details className="card">
       <summary className="cursor-pointer">
         {s ? (
           <span className="font-medium">
@@ -42,7 +42,7 @@ export async function StageEditor({
           </label>
           <label>
             <span className="label">{t("amount")}</span>
-            <input name="amount" type="number" min={1} defaultValue={s?.amount} className="input" required />
+            <input name="amount" type="number" min={0} defaultValue={s?.amount} className="input" required />
           </label>
         </div>
         <label className="block">
@@ -86,6 +86,10 @@ export async function StageEditor({
           <label className="flex items-center gap-2">
             <input type="checkbox" name="payout_on_submit" defaultChecked={s?.payout_on_submit ?? false} />
             {t("payoutOnSubmit")}
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="in_advance" defaultChecked={s?.in_advance ?? true} />
+            {t("inAdvance")}
           </label>
         </div>
         <p className="text-xs text-muted">{t("criticalHint")}</p>

@@ -79,8 +79,13 @@ export async function createDealWithAI(_: ActionState, formData: FormData): Prom
   if (tplError) return { error: errorKey(tplError) };
 
   // Re-split the amount by the assistant's shares and put its acceptance criteria on each stage.
-  const list = (stages ?? []) as { id: string; template_code: string }[];
-  const shareSum = draft.stages.reduce((a, s) => a + Math.max(s.share_percent, 0), 0) || 100;
+  const all = (stages ?? []) as { id: string; template_code: string; amount: number }[];
+  for (const st of all.filter((x) => Number(x.amount) === 0)) {
+    const d = draft.stages.find((x) => x.template_code === st.template_code);
+    if (d) await supabase.from("deal_stages").update({ acceptance_criteria: d.criteria.slice(0, 6) }).eq("id", st.id);
+  }
+  const list = all.filter((x) => Number(x.amount) > 0); // free stages (measurement) stay free
+  const shareSum = draft.stages.filter((s) => list.some((x) => x.template_code === s.template_code)).reduce((a, s) => a + Math.max(s.share_percent, 0), 0) || 100;
   let allocated = 0;
   for (const [i, st] of list.entries()) {
     const d = draft.stages.find((x) => x.template_code === st.template_code);

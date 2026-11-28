@@ -38,6 +38,9 @@ function parseCriteria(text: string): Criterion[] {
 export async function signDeal(_: ActionState, f: FormData) {
   return rpc("sign_deal", { p_deal: str(f, "deal_id"), p_version: num(f, "version") }, str(f, "deal_id"));
 }
+export async function fundStage(_: ActionState, f: FormData) {
+  return rpc("fund_stage", { p_stage: str(f, "stage_id") }, str(f, "deal_id"));
+}
 export async function fundDeal(_: ActionState, f: FormData) {
   return rpc("fund_deal", { p_deal: str(f, "deal_id") }, str(f, "deal_id"));
 }
@@ -73,6 +76,7 @@ function stageFields(f: FormData) {
     max_free_revisions: num(f, "max_free_revisions") || 0,
     auto_accept_after_hours: isCritical || !autoAccept ? null : autoAccept,
     payout_on_submit: !isCritical && f.get("payout_on_submit") === "on",
+    in_advance: f.get("in_advance") === "on",
   };
 }
 

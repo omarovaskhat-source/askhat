@@ -43,6 +43,10 @@ create function test.stage(p_deal text, p_code text) returns uuid language sql s
 $$;
 grant execute on function test.stage(text, text) to authenticated;
 
+-- this scenario covers the original "everything reserved up front" flow
+update stage_templates set default_share_percent = 2, pre_contract = false, in_advance = true where code = 'measure';
+update stage_templates set in_advance = true where code = 'delivery';
+
 -- ---------------------------------------------------------------- users
 insert into auth.users (id, email, raw_user_meta_data) values
   (gen_random_uuid(), 'c@test', '{"role":"customer","full_name":"Айгерим"}'),

@@ -15,7 +15,7 @@ const KNOWN = [
   "conclusion_required", "split_share_required", "parent_stage_not_in_deal", "not_pending_extra_stage",
   "extra_stage_not_approved", "deal_not_completed", "admin_only", "workshop_not_found",
   "cannot_change_own_role", "cannot_block_self", "not_an_expert", "dispute_not_open",
-  "dependency_cycle", "dependency_must_be_in_same_deal",
+  "dependency_cycle", "dependency_must_be_in_same_deal", "measurement_not_accepted", "staff_only",
 ] as const;
 
 /** Map a Postgres/PostgREST error to a translation key under "errors.*". */
