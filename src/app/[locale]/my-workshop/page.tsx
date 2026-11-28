@@ -23,7 +23,7 @@ export default async function MyWorkshopPage({ params }: { params: Promise<{ loc
       <PageTitle action={w && <Badge tone={w.status === "verified" ? "green" : "amber"}>{tw(`status.${w.status}`)}</Badge>}>
         {t("title")}
       </PageTitle>
-      {w?.status !== "verified" && <div className="card bg-amber-50 text-sm">{t("reviewNote")}</div>}
+      {w?.status !== "verified" && <div className="card bg-wood-50 text-sm">{t("reviewNote")}</div>}
       <div className="card">
         <ActionForm action={saveWorkshop} className="space-y-4" successText={t("saved")}>
           {w && <input type="hidden" name="id" value={w.id} />}
@@ -35,7 +35,7 @@ export default async function MyWorkshopPage({ params }: { params: Promise<{ loc
             <div>
               <label className="label" htmlFor="bin">{t("bin")}</label>
               <input id="bin" name="bin" defaultValue={w?.bin} inputMode="numeric" pattern="\d{12}" className="input" required />
-              <p className="mt-1 text-xs text-neutral-500">{t("binHint")}</p>
+              <p className="mt-1 text-xs text-muted">{t("binHint")}</p>
             </div>
             <div>
               <label className="label" htmlFor="city">{t("city")}</label>

@@ -1,6 +1,8 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { signIn, signUp } from "./actions";
+import { KitchenIllustration } from "@/components/illustrations";
+import { ShieldCheck } from "lucide-react";
 
 export default async function LoginPage({
   params,
@@ -16,9 +18,15 @@ export default async function LoginPage({
   const isSignUp = mode === "signup";
 
   return (
-    <div className="mx-auto max-w-md">
-      <div className="card">
-        <h1 className="mb-4 text-xl font-semibold">{isSignUp ? t("signUpTitle") : t("signInTitle")}</h1>
+    <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-2">
+      <div className="hidden lg:block">
+        <KitchenIllustration className="w-full" />
+        <p className="mt-4 flex items-center gap-2 text-sm text-muted">
+          <ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden="true" /> {t("sideNote")}
+        </p>
+      </div>
+      <div className="card mx-auto w-full max-w-md p-6 sm:p-8">
+        <h1 className="mb-6 text-2xl font-bold">{isSignUp ? t("signUpTitle") : t("signInTitle")}</h1>
         <ActionForm action={isSignUp ? signUp : signIn} className="space-y-4" successText={t("checkEmail")}>
           {isSignUp && (
             <>
@@ -30,7 +38,7 @@ export default async function LoginPage({
                 <legend className="label">{t("iAm")}</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {(["customer", "contractor"] as const).map((r) => (
-                    <label key={r} className="flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+                    <label key={r} className="flex cursor-pointer items-center gap-2 rounded-lg border border-line p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                       <input type="radio" name="role" value={r} defaultChecked={(role ?? "customer") === r} />
                       {t(r)}
                     </label>
@@ -47,9 +55,9 @@ export default async function LoginPage({
             <label className="label" htmlFor="password">{t("password")}</label>
             <input id="password" name="password" type="password" minLength={8} autoComplete={isSignUp ? "new-password" : "current-password"} className="input" required />
           </div>
-          <SubmitButton>{isSignUp ? t("signUp") : t("signIn")}</SubmitButton>
+          <div className="[&>button]:w-full"><SubmitButton>{isSignUp ? t("signUp") : t("signIn")}</SubmitButton></div>
         </ActionForm>
-        <p className="mt-4 text-sm text-neutral-600">
+        <p className="mt-4 text-sm text-muted">
           {isSignUp ? (
             <a className="link" href={`/${locale}/login`}>{t("haveAccount")}</a>
           ) : (

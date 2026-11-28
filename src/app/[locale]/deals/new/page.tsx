@@ -30,7 +30,7 @@ export default async function NewDealPage({
   return (
     <div className="mx-auto max-w-2xl">
       <PageTitle>{t("title")}</PageTitle>
-      {!isCustomer && <p className="mb-4 text-sm text-neutral-600">{t("contractorNote")}</p>}
+      {!isCustomer && <p className="mb-4 text-sm text-muted">{t("contractorNote")}</p>}
       <div className="card">
         <ActionForm action={createDeal} className="space-y-4">
           <input type="hidden" name="as" value={profile.role} />

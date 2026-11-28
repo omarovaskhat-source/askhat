@@ -19,14 +19,14 @@ export default async function OnboardingPage({ params }: { params: Promise<{ loc
     <div className="mx-auto max-w-lg">
       <div className="card">
         <h1 className="text-xl font-semibold">{t("title")}</h1>
-        <p className="mb-4 mt-1 text-sm text-neutral-600">{t("intro")}</p>
+        <p className="mb-4 mt-1 text-sm text-muted">{t("intro")}</p>
         <ActionForm action={completeOnboarding} className="space-y-4">
           {selectable ? (
             <fieldset>
               <legend className="label">{ta("iAm")}</legend>
               <div className="grid grid-cols-2 gap-2">
                 {(["customer", "contractor"] as const).map((r) => (
-                  <label key={r} className="flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+                  <label key={r} className="flex cursor-pointer items-center gap-2 rounded-lg border border-line p-3 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                     <input type="radio" name="role" value={r} defaultChecked={p.role === r} />
                     {ta(r)}
                   </label>

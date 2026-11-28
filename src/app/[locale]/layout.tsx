@@ -4,8 +4,12 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { Onest } from "next/font/google";
 import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 import "../globals.css";
+
+const onest = Onest({ subsets: ["latin", "cyrillic", "cyrillic-ext"], variable: "--font-onest", display: "swap" });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -28,11 +32,12 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale}>
-      <body className="min-h-screen antialiased">
+    <html lang={locale} className={onest.variable}>
+      <body className="flex min-h-screen flex-col font-sans antialiased">
         <NextIntlClientProvider>
           <Header />
-          <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:py-8">{children}</main>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:py-10 md:pb-10">{children}</main>
+          <Footer />
         </NextIntlClientProvider>
       </body>
     </html>

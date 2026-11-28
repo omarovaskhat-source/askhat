@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { dateTime, money } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { Badge, dealTone } from "@/components/ui";
+import { Landmark } from "lucide-react";
 import type {
   Act, Attachment, Deal, Dispute, EscrowTx, Message, PlatformSettings, Profile, Stage, StageEvent, Workshop,
 } from "@/lib/types";
@@ -74,6 +75,13 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
 
   const regularTotal = stages.filter((s) => s.kind === "regular").reduce((a, s) => a + Number(s.amount), 0);
   const customerFee = deal.fee_waived ? 0 : Math.round(regularTotal * Number(deal.customer_fee_percent ?? settings.customer_fee_percent)) / 100;
+  const countable = stages.filter((x) => x.kind === "regular" || x.is_funded);
+  const closedCount = countable.filter((x) => x.closed_at).length;
+  const funded = stages.filter((x) => x.is_funded).reduce((a, x) => a + Number(x.amount), 0);
+  const paid = acts.reduce((a, x) => a + Number(x.amount), 0);
+  const refunded = txs.filter((x) => x.type === "refund").reduce((a, x) => a + Number(x.amount), 0);
+  const held = Math.max(funded - paid - refunded, 0);
+  const pct = (v: number) => (funded > 0 ? `${(100 * v) / funded}%` : "0%");
   const nameOf = (uid: string | null) => (uid ? people.get(uid)?.full_name ?? "—" : t("system"));
   const site = await siteUrl();
 
@@ -83,8 +91,8 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
       <div className="card space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold">{deal.title}</h1>
-            <div className="mt-1 text-sm text-neutral-600">
+            <h1 className="text-2xl font-bold sm:text-3xl">{deal.title}</h1>
+            <div className="mt-1 text-sm text-muted">
               {workshop.name} · {t("customer")}: {deal.customer_id ? nameOf(deal.customer_id) : t("noCustomerYet")}
             </div>
           </div>
@@ -92,22 +100,43 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
         </div>
         {deal.description && <p className="whitespace-pre-line text-sm">{deal.description}</p>}
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div><dt className="text-neutral-500">{t("total")}</dt><dd className="font-semibold">{money(deal.total_amount, locale)}</dd></div>
+          <div><dt className="text-muted">{t("total")}</dt><dd className="font-semibold">{money(deal.total_amount, locale)}</dd></div>
           <div>
-            <dt className="text-neutral-500">{t("customerFee")}</dt>
+            <dt className="text-muted">{t("customerFee")}</dt>
             <dd>{deal.fee_waived ? t("feeWaived") : `${deal.customer_fee_percent ?? settings.customer_fee_percent}%`}</dd>
           </div>
           <div>
-            <dt className="text-neutral-500">{t("contractorFee")}</dt>
+            <dt className="text-muted">{t("contractorFee")}</dt>
             <dd>{deal.fee_waived ? t("feeWaived") : `${deal.contractor_fee_percent ?? settings.contractor_fee_percent}%`}</dd>
           </div>
-          <div><dt className="text-neutral-500">{t("version")}</dt><dd>v{deal.version}</dd></div>
+          <div><dt className="text-muted">{t("version")}</dt><dd>v{deal.version}</dd></div>
         </dl>
-        <p className="rounded-lg bg-brand-50 p-2 text-xs text-brand-700">{t("bankNote", { bank: settings.bank_partner_name })}</p>
+        {funded > 0 && (
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="font-semibold">{t("progress", { done: closedCount, total: countable.length })}</span>
+              <span className="text-muted">{money(funded, locale)}</span>
+            </div>
+            <div className="flex h-3 overflow-hidden rounded-full bg-paper ring-1 ring-line" aria-hidden="true">
+              <div className="bg-brand-600" style={{ width: pct(paid) }} />
+              <div className="bg-wood-300" style={{ width: pct(refunded) }} />
+              <div className="bg-brand-200" style={{ width: pct(held) }} />
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-brand-600" />{t("barPaid")}: <b className="text-ink">{money(paid, locale)}</b></span>
+              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-brand-200" />{t("barHeld")}: <b className="text-ink">{money(held, locale)}</b></span>
+              {refunded > 0 && <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-wood-300" />{t("barRefunded")}: <b className="text-ink">{money(refunded, locale)}</b></span>}
+            </div>
+          </div>
+        )}
+        <p className="flex items-center gap-2 rounded-xl bg-brand-50 p-3 text-xs text-brand-700">
+          <Landmark className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t("bankNote", { bank: settings.bank_partner_name })}
+        </p>
 
         {/* invite link for contractor-created drafts */}
         {isContractor && !deal.customer_id && (
-          <div className="rounded-lg border border-dashed border-neutral-300 p-3 text-sm">
+          <div className="rounded-lg border border-dashed border-line p-3 text-sm">
             <div className="font-medium">{t("inviteTitle")}</div>
             <code className="mt-1 block break-all text-xs">{`${site}/${locale}/invite/${deal.invite_token}`}</code>
           </div>
@@ -115,7 +144,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
 
         {/* signing */}
         {(deal.status === "draft" || deal.status === "pending_signature") && (
-          <div className="flex flex-wrap items-center gap-3 border-t border-neutral-100 pt-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3 text-sm">
             <span>
               {t("signCustomer")}: {deal.customer_signed_version === deal.version ? "✓" : "—"}
             </span>
@@ -129,13 +158,13 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
                 <SubmitButton confirm={t("signConfirm")}>{t("sign", { version: deal.version })}</SubmitButton>
               </ActionForm>
             )}
-            <span className="text-xs text-neutral-500">{t("signHint")}</span>
+            <span className="text-xs text-muted">{t("signHint")}</span>
           </div>
         )}
 
         {/* funding */}
         {deal.status === "awaiting_funding" && (
-          <div className="border-t border-neutral-100 pt-3 text-sm">
+          <div className="border-t border-line pt-3 text-sm">
             {isCustomer ? (
               <ActionForm action={fundDeal} className="flex flex-wrap items-center gap-3">
                 <input type="hidden" name="deal_id" value={deal.id} />
@@ -214,7 +243,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
           {deal.status === "active" && isParty && (
             <details className="card">
               <summary className="cursor-pointer text-sm font-medium">{t("proposeExtra")}</summary>
-              <p className="mt-2 text-xs text-neutral-500">{t("proposeExtraHint")}</p>
+              <p className="mt-2 text-xs text-muted">{t("proposeExtraHint")}</p>
               <ActionForm action={proposeExtra} className="mt-3 space-y-3">
                 <input type="hidden" name="deal_id" value={deal.id} />
                 <select name="parent_stage_id" className="input">
@@ -291,12 +320,12 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
             <h2 className="mb-2 font-semibold">{t("chat")}</h2>
             <ul className="mb-3 max-h-80 space-y-2 overflow-y-auto text-sm">
               {messages.map((m) => (
-                <li key={m.id} className={`rounded-lg p-2 ${m.sender_id === me.id ? "bg-brand-50" : "bg-neutral-50"}`}>
-                  <div className="text-xs text-neutral-500">{nameOf(m.sender_id)} · {dateTime(m.created_at, locale)}</div>
+                <li key={m.id} className={`rounded-xl p-2.5 ${m.sender_id === me.id ? "bg-brand-50" : "bg-paper"}`}>
+                  <div className="text-xs text-muted">{nameOf(m.sender_id)} · {dateTime(m.created_at, locale)}</div>
                   <div className="whitespace-pre-line">{m.body}</div>
                 </li>
               ))}
-              {messages.length === 0 && <li className="text-neutral-500">{t("chatEmpty")}</li>}
+              {messages.length === 0 && <li className="text-muted">{t("chatEmpty")}</li>}
             </ul>
             {deal.status !== "cancelled" && (
               <ActionForm action={sendMessage} className="flex gap-2">
@@ -305,7 +334,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
                 <SubmitButton>{t("send")}</SubmitButton>
               </ActionForm>
             )}
-            <p className="mt-2 text-xs text-neutral-500">{t("chatNote")}</p>
+            <p className="mt-2 text-xs text-muted">{t("chatNote")}</p>
           </section>
 
           <section className="card">
@@ -318,11 +347,11 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
                     {" · "}
                     {stages.find((s) => s.id === e.stage_id)?.title}
                   </div>
-                  <div className="text-xs text-neutral-500">{nameOf(e.actor_id)} · {dateTime(e.created_at, locale)}</div>
-                  {e.comment && <div className="text-xs text-neutral-700">{e.comment}</div>}
+                  <div className="text-xs text-muted">{nameOf(e.actor_id)} · {dateTime(e.created_at, locale)}</div>
+                  {e.comment && <div className="text-xs text-ink">{e.comment}</div>}
                 </li>
               ))}
-              {events.length === 0 && <li className="text-neutral-500">—</li>}
+              {events.length === 0 && <li className="text-muted">—</li>}
             </ul>
           </section>
         </aside>

@@ -29,9 +29,9 @@ export default async function InvitePage({ params }: { params: Promise<{ locale:
     <div className="card mx-auto max-w-md space-y-3">
       <h1 className="text-xl font-semibold">{t("title")}</h1>
       <p className="text-sm">{t("text", { workshop: invite.workshop_name })}</p>
-      <div className="rounded-lg bg-neutral-50 p-3">
+      <div className="rounded-lg bg-paper p-3">
         <div className="font-medium">{invite.title}</div>
-        <div className="text-sm text-neutral-600">{money(invite.total_amount, locale)}</div>
+        <div className="text-sm text-muted">{money(invite.total_amount, locale)}</div>
       </div>
       {!viewer ? (
         <Link href="/login?mode=signup&role=customer" className="btn-primary">{t("signUp")}</Link>

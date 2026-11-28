@@ -13,7 +13,7 @@ export function LocaleSwitcher() {
   return (
     <select
       aria-label="Language"
-      className="rounded-md border border-neutral-300 bg-white px-2 py-1 text-xs"
+      className="h-10 rounded-xl border border-line bg-white px-2 text-xs font-semibold text-ink"
       value={locale}
       onChange={(e) => router.replace(pathname, { locale: e.target.value })}
     >

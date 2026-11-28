@@ -45,7 +45,7 @@ export default async function NotificationsPage({ params }: { params: Promise<{ 
               <li key={n.id} className={`card flex flex-wrap items-center justify-between gap-2 ${n.read_at ? "opacity-60" : ""}`}>
                 <div>
                   <div className="text-sm font-medium">{label}</div>
-                  <div className="text-xs text-neutral-500">{dateTime(n.created_at, locale)}</div>
+                  <div className="text-xs text-muted">{dateTime(n.created_at, locale)}</div>
                 </div>
                 {dealId && (
                   <Link className="link text-sm" href={`/deals/${dealId}`}>

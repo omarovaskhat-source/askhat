@@ -54,7 +54,7 @@ export function ActionForm({
           {t.has(state.error) ? t(state.error) : t("unknown")}
         </p>
       )}
-      {state?.ok && successText && <p className="mt-2 text-sm text-emerald-700">{successText}</p>}
+      {state?.ok && successText && <p className="mt-2 text-sm text-brand-700">{successText}</p>}
     </form>
   );
 }

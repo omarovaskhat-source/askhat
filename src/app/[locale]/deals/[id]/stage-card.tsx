@@ -3,6 +3,12 @@ import { dateTime, date, money } from "@/lib/format";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { UploadButton } from "@/components/upload-button";
 import { Badge, stageTone } from "@/components/ui";
+import { Gallery } from "@/components/gallery";
+import { CircleCheck, FileText, Hammer, Hourglass, Package, PenTool, Plus, Ruler, Scale, Truck } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+const STAGE_ICON: Record<string, LucideIcon> = { measure: Ruler, design: PenTool, materials: Package, production: Hammer, delivery: Truck };
+const IMAGE_RE = /\.(jpe?g|png|webp|gif|heic|avif)$/i;
 import type { Act, Attachment, Deal, Dispute, PlatformSettings, Profile, Stage } from "@/lib/types";
 import {
   acceptStage, addAttachment, approveExtra, fundExtra, openDispute, rejectExtra, requestRevision,
@@ -60,11 +66,28 @@ export async function StageCard({
     </>
   );
 
+  const Icon = s.kind === "extra" ? Plus : (s.template_code && STAGE_ICON[s.template_code]) || Hourglass;
+  const iconTone =
+    s.status === "accepted" ? "bg-brand-600 text-white"
+    : s.status === "disputed" ? "bg-red-100 text-red-700"
+    : s.status === "submitted" ? "bg-wood-100 text-wood-700"
+    : s.status === "in_progress" ? "bg-sky-100 text-sky-800"
+    : "bg-paper text-muted ring-1 ring-line";
+  const images = attachments.filter((a) => IMAGE_RE.test(a.storage_path) && urls.get(a.storage_path));
+  const docs = attachments.filter((a) => !images.includes(a));
+
   return (
-    <article className="card space-y-3">
+    <article className="relative grid grid-cols-[auto_1fr] gap-x-4">
+      <div className="flex flex-col items-center">
+        <span className={`grid h-11 w-11 place-items-center rounded-2xl ${iconTone}`}>
+          {s.status === "accepted" ? <CircleCheck className="h-5 w-5" aria-hidden="true" /> : s.status === "disputed" ? <Scale className="h-5 w-5" aria-hidden="true" /> : <Icon className="h-5 w-5" aria-hidden="true" />}
+        </span>
+        <span className="mt-2 w-0.5 flex-1 rounded bg-line" aria-hidden="true" />
+      </div>
+    <div className="card mb-4 min-w-0 space-y-3">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <div className="text-xs text-neutral-500">
+          <div className="text-xs text-muted">
             {s.kind === "extra" ? t("extra") : `${t("stage")} ${s.position}`}
             {s.due_date && ` · ${t("due")} ${date(s.due_date, locale)}`}
           </div>
@@ -90,32 +113,35 @@ export async function StageCard({
         {s.auto_accepted && <Badge tone="amber">{t("autoAccepted")}</Badge>}
       </div>
 
-      {s.description && <p className="whitespace-pre-line text-sm text-neutral-700">{s.description}</p>}
+      {s.description && <p className="whitespace-pre-line text-sm text-ink">{s.description}</p>}
       {myDeps.length > 0 && (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-muted">
           {t("dependsOn")}: {myDeps.map((d) => d?.title).join(", ")}
         </p>
       )}
       {s.acceptance_criteria.length > 0 && (
         <div>
-          <div className="text-xs font-medium uppercase text-neutral-500">{t("criteria")}</div>
+          <div className="text-xs font-medium uppercase text-muted">{t("criteria")}</div>
           <ul className="mt-1 list-disc pl-5 text-sm">
             {s.acceptance_criteria.map((c, i) => (
               <li key={i}>
                 {c.item}
-                {c.method && <span className="text-neutral-500"> — {c.method}</span>}
+                {c.method && <span className="text-muted"> — {c.method}</span>}
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      {attachments.length > 0 && (
+      {images.length > 0 && (
+        <Gallery size="sm" items={images.map((a) => ({ src: urls.get(a.storage_path)!, alt: s.title }))} />
+      )}
+      {docs.length > 0 && (
         <ul className="flex flex-wrap gap-2 text-xs">
-          {attachments.map((a) => (
+          {docs.map((a) => (
             <li key={a.id}>
-              <a className="link" href={urls.get(a.storage_path) ?? "#"} target="_blank" rel="noreferrer">
-                {a.kind === "photo" ? "🖼" : "📄"} {a.storage_path.split("/").pop()?.slice(37)}
+              <a className="inline-flex items-center gap-1.5 rounded-lg bg-paper px-2.5 py-1.5 font-medium text-ink ring-1 ring-line hover:ring-brand-200" href={urls.get(a.storage_path) ?? "#"} target="_blank" rel="noreferrer">
+                <FileText className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" /> {a.storage_path.split("/").pop()?.slice(37)}
               </a>
             </li>
           ))}
@@ -123,7 +149,7 @@ export async function StageCard({
       )}
 
       {acts.map((a) => (
-        <p key={a.id} className="rounded-lg bg-emerald-50 p-2 text-xs text-emerald-800">
+        <p key={a.id} className="rounded-xl bg-brand-50 p-2.5 text-xs text-brand-700">
           {t("act", {
             number: a.act_number,
             at: dateTime(a.signed_at, locale),
@@ -142,7 +168,7 @@ export async function StageCard({
       )}
 
       {dispute && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm">
           <div className="font-medium">
             {dispute.kind === "silent_acceptance" ? t("silentReview") : t("dispute")} · {expertName}
           </div>
@@ -161,11 +187,11 @@ export async function StageCard({
 
       {/* ---------------------------------------------------------- actions */}
       {active && (
-        <div className="flex flex-wrap items-start gap-3 border-t border-neutral-100 pt-3">
+        <div className="flex flex-wrap items-start gap-3 border-t border-line pt-3 empty:hidden">
           {/* extra work approvals */}
           {s.kind === "extra" && !s.is_funded && (
             <>
-              <p className="w-full text-xs text-neutral-600">
+              <p className="w-full text-xs text-muted">
                 {t("extraApprovals", {
                   customer: s.customer_approved_at ? "✓" : "—",
                   contractor: s.contractor_approved_at ? "✓" : "—",
@@ -186,7 +212,7 @@ export async function StageCard({
           {isContractor && s.status === "draft" && s.is_funded && (
             <div>
               <ActionForm action={startStage}>{hidden}<SubmitButton>{t("start")}</SubmitButton></ActionForm>
-              {!depsReady && <p className="mt-1 text-xs text-neutral-500">{t("waitDeps")}</p>}
+              {!depsReady && <p className="mt-1 text-xs text-muted">{t("waitDeps")}</p>}
             </div>
           )}
 
@@ -222,7 +248,7 @@ export async function StageCard({
                   </SubmitButton>
                 </ActionForm>
               ) : (
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-muted">
                   {s.revision_policy === "paid_only" ? t("revisionPaidOnlyHint") : t("revisionUnavailable")}
                 </p>
               )}
@@ -247,7 +273,7 @@ export async function StageCard({
           )}
 
           {canResolve && openDisputeRow && (
-            <ActionForm action={resolveDispute} className="w-full space-y-2 rounded-lg border border-neutral-200 p-3">
+            <ActionForm action={resolveDispute} className="w-full space-y-2 rounded-lg border border-line p-3">
               <input type="hidden" name="deal_id" value={deal.id} />
               <input type="hidden" name="dispute_id" value={openDisputeRow.id} />
               <div className="font-medium">{t("resolveTitle")}</div>
@@ -263,6 +289,7 @@ export async function StageCard({
           )}
         </div>
       )}
+    </div>
     </article>
   );
 }

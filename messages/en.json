@@ -14,7 +14,8 @@
     "adminWorkshops": "Workshops",
     "adminDisputes": "Disputes",
     "adminUsers": "Users",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "home": "Home"
   },
   "roles": {
     "customer": "Customer",
@@ -23,21 +24,70 @@
     "admin": "Administrator"
   },
   "landing": {
-    "hero": "Custom furniture without the risk of losing your prepayment",
-    "sub": "Your money is held in a partner bank's nominee account and released to the workshop stage by stage — only after you sign the acceptance act.",
-    "ctaCustomer": "I'm a customer",
+    "hero": "Your dream furniture — without risking your prepayment",
+    "sub": "Choose a verified workshop, agree on the stages, and the money waits in a partner bank. The workshop is paid for a stage only after you sign its acceptance act.",
+    "ctaCustomer": "Find a workshop",
     "ctaContractor": "I'm a furniture workshop",
-    "bankNote": "Deal funds are held in a nominee account: {bank}",
-    "howTitle": "How Senim works",
-    "step1": "Pick a workshop from the catalogue: we check its BIN, tax debt and court cases.",
-    "step2": "Agree on stages, deadlines and acceptance criteria, then sign the deal.",
-    "step3": "Reserve the full amount — the money sits in the bank, not with the workshop or Senim.",
-    "step4": "Sign an act after each stage — the stage payment reaches the workshop within 24 hours.",
-    "step5": "In a dispute, an independent technical expert issues a conclusion within 5–10 business days.",
-    "step6": "A workshop's rating is based on completed deals only.",
-    "feeCustomer": "Customer fee",
-    "feeContractor": "Workshop fee",
-    "promo": "First deals with no fee"
+    "howTitle": "Five clear stages",
+    "badge": "Safe deals for custom furniture",
+    "floatTitle": "Stage “Measurement” accepted",
+    "floatSub": "₸20,000 reaches the workshop within 24 h",
+    "floatBank": "Money in the bank",
+    "trust1": "Funds held by a partner bank",
+    "trust2": "Verified workshops",
+    "trust2sub": "{count, plural, =0 {coming soon} one {# workshop listed} other {# workshops listed}}",
+    "trust3": "Payout within 24 hours",
+    "trust3sub": "after the act is signed",
+    "howEyebrow": "How it works",
+    "howSub": "Each stage is paid separately and only after acceptance. Design and materials run in parallel.",
+    "stMeasure": {
+      "title": "Measurement",
+      "text": "A craftsman visits and takes measurements."
+    },
+    "stDesign": {
+      "title": "Design & 3D",
+      "text": "You see the furniture before work starts."
+    },
+    "stMaterials": {
+      "title": "Materials",
+      "text": "The workshop buys materials and shows receipts."
+    },
+    "stProduction": {
+      "title": "Production",
+      "text": "Workshop photos checked against the criteria."
+    },
+    "stDelivery": {
+      "title": "Delivery & installation",
+      "text": "Sign the final act — the deal is complete."
+    },
+    "forCustomers": {
+      "title": "For customers",
+      "p1": "Your prepayment is not handed over — it stays in the bank.",
+      "p2": "Acceptance criteria are written down before work starts.",
+      "p3": "If something is wrong, an independent expert decides.",
+      "cta": "Start a deal"
+    },
+    "forWorkshops": {
+      "title": "For furniture workshops",
+      "p1": "The order amount is reserved before you start — payment is guaranteed.",
+      "p2": "Stage payout within 24 hours of the act.",
+      "p3": "A rating from real deals — your best portfolio.",
+      "cta": "Join as a workshop"
+    },
+    "expertTitle": "Disagreement? An expert decides",
+    "expertText": "If you disagree with a stage result, an independent technical expert checks the work against the contract criteria within 5–10 business days. Money is split according to the conclusion.",
+    "ratingNote": "Workshop ratings come from completed deals only",
+    "faqTitle": "FAQ",
+    "faq": {
+      "q1": "Where is my money kept?",
+      "a1": "In a nominee account at the partner bank ({bank}), not with Senim or the workshop. The workshop is paid only for accepted stages.",
+      "q2": "How much does it cost?",
+      "a2": "The customer fee is {fee}% of the deal. The first {free} deals on the platform are free.",
+      "q3": "What if the workshop does a poor job?",
+      "a3": "You do not sign the act and open a dispute. An independent expert checks the work against the criteria agreed before the start and decides who gets paid what.",
+      "q4": "Can I change something along the way?",
+      "a4": "Before the item is made — yes, free revisions within the window. After production, changes are a separate paid extra job."
+    }
   },
   "auth": {
     "signInTitle": "Sign in to Senim",
@@ -52,7 +102,8 @@
     "signUp": "Sign up",
     "haveAccount": "Already have an account? Sign in",
     "noAccount": "No account? Sign up",
-    "checkEmail": "We sent you a confirmation email. Follow the link in it."
+    "checkEmail": "We sent you a confirmation email. Follow the link in it.",
+    "sideNote": "Deal money is held by a partner bank and reaches the workshop only after your act."
   },
   "onboarding": {
     "title": "Complete your profile",
@@ -130,7 +181,8 @@
       "verified": "Verified",
       "suspended": "Suspended",
       "excluded": "Excluded"
-    }
+    },
+    "sub": "Every workshop is checked by hand: BIN, taxes, court cases."
   },
   "verification": {
     "title": "What we checked",
@@ -248,7 +300,11 @@
       "escalated_to_expert": "Handed to an expert",
       "settled_by_expert": "Closed by expert conclusion",
       "rework_by_expert": "Expert sent back for rework"
-    }
+    },
+    "progress": "Stages accepted: {done} of {total}",
+    "barPaid": "Paid to workshop",
+    "barHeld": "In the bank",
+    "barRefunded": "Refunded"
   },
   "stage": {
     "stage": "Stage",
@@ -456,5 +512,19 @@
     "user_already_exists": "This email is already registered. Sign in or use another address.",
     "email_address_invalid": "This email can't be used. Check the address or use another one.",
     "signup_disabled": "Sign-up is currently disabled. Contact the administrator."
+  },
+  "footer": {
+    "tagline": "Safe deals with furniture workshops",
+    "bank": "Funds are held by a partner bank",
+    "city": "Astana"
+  },
+  "calc": {
+    "eyebrow": "Calculator",
+    "title": "What you risk without a safe deal",
+    "amount": "Order value",
+    "without": "Without Senim",
+    "withoutHint": "A typical 40% prepayment goes to the workshop at once and is hard to get back.",
+    "with": "With Senim",
+    "withHint": "A {percent}% fee — and the money stays in the bank until you sign the acceptance act."
   }
 }

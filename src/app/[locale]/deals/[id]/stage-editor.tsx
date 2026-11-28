@@ -88,7 +88,7 @@ export async function StageEditor({
             {t("payoutOnSubmit")}
           </label>
         </div>
-        <p className="text-xs text-neutral-500">{t("criticalHint")}</p>
+        <p className="text-xs text-muted">{t("criticalHint")}</p>
         {s && others.length > 0 && (
           <fieldset>
             <legend className="label">{t("dependsOn")}</legend>

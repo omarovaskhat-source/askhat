@@ -27,7 +27,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ locale:
         <div className="flex flex-wrap justify-between gap-2">
           <div>
             <div className="font-medium">{d.deals?.title} — {d.deal_stages?.title}</div>
-            <div className="text-xs text-neutral-500">{money(d.deal_stages?.amount, locale)}</div>
+            <div className="text-xs text-muted">{money(d.deal_stages?.amount, locale)}</div>
           </div>
           {d.status === "resolved" ? (
             <Badge tone="green">{d.resolution && tr(d.resolution)}</Badge>
@@ -35,7 +35,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ locale:
             <Badge tone="amber">{t("due", { at: dateTime(d.due_at, locale) })}</Badge>
           )}
         </div>
-        <p className="mt-2 line-clamp-2 text-sm text-neutral-700">
+        <p className="mt-2 line-clamp-2 text-sm text-ink">
           {d.kind === "silent_acceptance" ? t("silent") : d.reason}
         </p>
       </Link>
@@ -45,7 +45,7 @@ export default async function ExpertPage({ params }: { params: Promise<{ locale:
   return (
     <div className="space-y-6">
       <PageTitle>{t("title")}</PageTitle>
-      <p className="text-sm text-neutral-600">{t("rules")}</p>
+      <p className="text-sm text-muted">{t("rules")}</p>
       <section>
         <h2 className="mb-2 font-semibold">{t("open")}</h2>
         {open.length ? <ul className="space-y-2">{open.map((d) => <Item key={d.id} d={d} />)}</ul> : <Empty>{t("empty")}</Empty>}

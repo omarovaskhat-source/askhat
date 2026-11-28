@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
 import { date, localized } from "@/lib/format";
 import { Badge, PageTitle } from "@/components/ui";
+import { Gallery } from "@/components/gallery";
+import { WorkshopCover } from "@/components/illustrations";
+import { BadgeCheck, MapPin, Star } from "lucide-react";
 import type { Workshop } from "@/lib/types";
 
 export default async function WorkshopPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -39,27 +42,25 @@ export default async function WorkshopPage({ params }: { params: Promise<{ local
         <div className="card space-y-3 lg:col-span-2">
           <div className="flex flex-wrap gap-2">
             {w.categories.map((c) => <Badge key={c}>{tc(c)}</Badge>)}
-            <Badge tone={w.status === "verified" ? "green" : "amber"}>{t(`status.${w.status}`)}</Badge>
+            <Badge tone={w.status === "verified" ? "green" : "amber"}>{w.status === "verified" && <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />}{t(`status.${w.status}`)}</Badge>
+            <span className="inline-flex items-center gap-1 text-xs text-muted"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{w.city}</span>
           </div>
           <p className="whitespace-pre-line text-sm">{localized(w.description, locale)}</p>
           <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-            <div><dt className="text-neutral-500">{t("city")}</dt><dd>{w.city}</dd></div>
-            <div><dt className="text-neutral-500">{t("bin")}</dt><dd>{w.bin}</dd></div>
-            <div><dt className="text-neutral-500">{t("rating")}</dt><dd>★ {w.rating ?? "—"}</dd></div>
-            <div><dt className="text-neutral-500">{t("deals")}</dt><dd>{w.completed_deals_count}</dd></div>
+            <div><dt className="text-muted">{t("city")}</dt><dd>{w.city}</dd></div>
+            <div><dt className="text-muted">{t("bin")}</dt><dd>{w.bin}</dd></div>
+            <div><dt className="text-muted">{t("rating")}</dt><dd className="inline-flex items-center gap-1 font-semibold text-wood-700"><Star className="h-4 w-4 fill-current" aria-hidden="true" />{w.rating ?? "—"}</dd></div>
+            <div><dt className="text-muted">{t("deals")}</dt><dd>{w.completed_deals_count}</dd></div>
           </dl>
-          {mediaUrls.length > 0 && (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {mediaUrls.map((u) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={u} src={u} alt="" className="aspect-square w-full rounded-lg object-cover" />
-              ))}
-            </div>
+          {mediaUrls.length > 0 ? (
+            <Gallery items={mediaUrls.map((src) => ({ src, alt: w.name }))} />
+          ) : (
+            <WorkshopCover name={w.name} className="aspect-[16/7] w-full rounded-xl" />
           )}
         </div>
         <div className="card">
           <h2 className="mb-1 font-semibold">{tv("title")}</h2>
-          <p className="mb-3 text-xs text-neutral-500">{tv("explain")}</p>
+          <p className="mb-3 text-xs text-muted">{tv("explain")}</p>
           <ul className="space-y-2 text-sm">
             {(checks ?? []).map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2">
@@ -69,19 +70,19 @@ export default async function WorkshopPage({ params }: { params: Promise<{ local
                 </Badge>
               </li>
             ))}
-            {(checks ?? []).length === 0 && <li className="text-neutral-500">—</li>}
+            {(checks ?? []).length === 0 && <li className="text-muted">—</li>}
           </ul>
         </div>
       </div>
       <section>
         <h2 className="mb-2 font-semibold">{t("reviews")}</h2>
-        <p className="mb-3 text-xs text-neutral-500">{t("reviewsNote")}</p>
+        <p className="mb-3 text-xs text-muted">{t("reviewsNote")}</p>
         <ul className="space-y-2">
           {(reviews ?? []).map((r) => (
             <li key={r.id} className="card text-sm">
               <div className="font-medium">★ {r.score_overall}</div>
-              {r.comment && <p className="mt-1 text-neutral-700">{r.comment}</p>}
-              <div className="mt-1 text-xs text-neutral-500">{date(r.created_at, locale)}</div>
+              {r.comment && <p className="mt-1 text-ink">{r.comment}</p>}
+              <div className="mt-1 text-xs text-muted">{date(r.created_at, locale)}</div>
             </li>
           ))}
         </ul>

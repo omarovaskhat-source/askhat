@@ -25,7 +25,7 @@ export default async function AdminUsers({ params }: { params: Promise<{ locale:
           <li key={u.id} className="card flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="font-medium">{u.full_name ?? "—"} {u.is_blocked && <Badge tone="red">{t("blocked")}</Badge>}</div>
-              <div className="text-xs text-neutral-500">{u.phone ?? "—"} · {date(u.created_at, locale)} · ★ {u.customer_rating ?? "—"}</div>
+              <div className="text-xs text-muted">{u.phone ?? "—"} · {date(u.created_at, locale)} · ★ {u.customer_rating ?? "—"}</div>
             </div>
             {u.id !== me.id && (
               <div className="flex flex-wrap gap-2">

@@ -40,7 +40,7 @@ export default async function AdminDisputes({ params }: { params: Promise<{ loca
               )}
             </div>
             <p className="text-sm">{d.reason}</p>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-muted">
               {t("expertLabel")}: {expertName(d.expert_id)} · {t("dueLabel")}: {dateTime(d.due_at, locale)}
             </p>
             {d.status !== "resolved" && (

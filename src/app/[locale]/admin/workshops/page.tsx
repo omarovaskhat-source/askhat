@@ -28,7 +28,7 @@ export default async function AdminWorkshops({ params }: { params: Promise<{ loc
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <Link href={`/workshops/${w.id}`} className="font-semibold hover:underline">{w.name}</Link>
-                <div className="text-xs text-neutral-500">{t("binLabel")}: {w.bin} · {w.city}</div>
+                <div className="text-xs text-muted">{t("binLabel")}: {w.bin} · {w.city}</div>
               </div>
               <Badge tone={w.status === "verified" ? "green" : w.status === "pending" ? "amber" : "red"}>{tw(`status.${w.status}`)}</Badge>
             </div>

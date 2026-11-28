@@ -5,6 +5,7 @@ import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/format";
 import { PageTitle, Stat } from "@/components/ui";
+import { FileText, Landmark, Wallet } from "lucide-react";
 import { DealList } from "@/components/deal-list";
 import type { Deal, EscrowTx, Workshop } from "@/lib/types";
 
@@ -53,16 +54,17 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
       </PageTitle>
 
       {profile.role === "contractor" && workshop?.status !== "verified" && (
-        <div className="card border-amber-300 bg-amber-50 text-sm">
+        <div className="card border-wood-300 bg-wood-50 text-sm">
           {workshop ? t("workshopPending") : t("workshopMissing")}{" "}
           <Link href="/my-workshop" className="link">{t("openWorkshop")}</Link>
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label={t("activeDeals")} value={list.filter((d) => d.status === "active").length} />
-        <Stat label={t("inEscrow")} value={money(inEscrow, locale)} />
+        <Stat icon={FileText} label={t("activeDeals")} value={list.filter((d) => d.status === "active").length} />
+        <Stat icon={Landmark} label={t("inEscrow")} value={money(inEscrow, locale)} />
         <Stat
+          icon={Wallet}
           label={profile.role === "contractor" ? t("paidOut") : t("released")}
           value={money(released, locale)}
         />
