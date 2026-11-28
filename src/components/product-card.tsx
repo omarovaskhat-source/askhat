@@ -3,7 +3,8 @@ import { BadgeCheck, Star, Timer } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { money } from "@/lib/format";
 import { SegmentBadge } from "@/components/segment";
-import { categoryIcon, categoryTone, type Product } from "@/lib/catalog";
+import { type Product } from "@/lib/catalog";
+import { ProductArt } from "@/components/product-art";
 
 export async function ProductCard({
   product: p, photoUrl, workshop, locale,
@@ -14,15 +15,14 @@ export async function ProductCard({
   locale: string;
 }) {
   const t = await getTranslations("market");
-  const Icon = categoryIcon(p.category);
   return (
     <Link href={`/products/${p.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition hover:-translate-y-0.5 hover:shadow-(--shadow-soft) hover:ring-brand-200">
-      <div className={`relative aspect-[4/3] overflow-hidden ${photoUrl ? "bg-paper" : categoryTone(p.category)}`}>
+      <div className={`relative aspect-[4/3] overflow-hidden bg-paper`}>
         {photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photoUrl} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
         ) : (
-          <div className="grid h-full w-full place-items-center"><Icon className="h-14 w-14 opacity-70" aria-hidden="true" /></div>
+          <ProductArt category={p.category} seed={p.id} label={t("drawnLabel", { title: p.title })} className="h-full w-full transition group-hover:scale-105" />
         )}
         <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-brand-700 shadow-sm">
           <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> {t("safeDeal")}

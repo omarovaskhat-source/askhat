@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth";
 import { money, localized } from "@/lib/format";
 import { errorKey, type ActionState } from "@/lib/actions";
-import { categoryIcon, categoryTone, type Product } from "@/lib/catalog";
+import { type Product } from "@/lib/catalog";
+import { ProductArt } from "@/components/product-art";
 import { Gallery } from "@/components/gallery";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import type { Workshop } from "@/lib/types";
@@ -47,7 +48,6 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
   const workshop = w as Workshop | null;
   const viewer = await getViewer();
   const photos = p.photos.map((x) => ({ src: supabase.storage.from("public-media").getPublicUrl(x).data.publicUrl, alt: p.title }));
-  const Icon = categoryIcon(p.category);
 
   return (
     <div className="space-y-6">
@@ -63,7 +63,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
               {photos.length > 1 && <Gallery size="sm" items={photos} />}
             </>
           ) : (
-            <div className={`grid aspect-[4/3] place-items-center rounded-2xl ${categoryTone(p.category)}`}><Icon className="h-24 w-24 opacity-70" aria-hidden="true" /></div>
+            <div className="space-y-2"><ProductArt category={p.category} seed={p.id} label={t("drawnLabel", { title: p.title })} className="aspect-[4/3] w-full rounded-2xl ring-1 ring-line" /><p className="text-xs text-muted">{t("drawnNote")}</p></div>
           )}
         </div>
         <div className="space-y-4">

@@ -3,7 +3,8 @@ import { Eye, EyeOff, Plus } from "lucide-react";
 import { requireViewer } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { money } from "@/lib/format";
-import { CATEGORIES, categoryIcon, type Product } from "@/lib/catalog";
+import { CATEGORIES, type Product } from "@/lib/catalog";
+import { ProductArt } from "@/components/product-art";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { PhotoPicker } from "@/components/photo-picker";
 import { Badge, PageTitle } from "@/components/ui";
@@ -67,7 +68,6 @@ export default async function MyProductsPage({ params }: { params: Promise<{ loc
       </details>
       <ul className="space-y-3">
         {items.map((p) => {
-          const Icon = categoryIcon(p.category);
           return (
             <li key={p.id}>
               <details className="card">
@@ -76,7 +76,7 @@ export default async function MyProductsPage({ params }: { params: Promise<{ loc
                     {p.photos[0] ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={url(p.photos[0])} alt="" className="h-full w-full object-cover" />
-                    ) : <div className="grid h-full place-items-center"><Icon className="h-7 w-7 text-muted" aria-hidden="true" /></div>}
+                    ) : <ProductArt category={p.category} seed={p.id} label="" className="h-full w-full" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-semibold">{p.title}</div>

@@ -1009,7 +1009,9 @@
     "topWorkshops": "Popular workshops",
     "allWorkshops": "All workshops",
     "segmentFilter": "Segment",
-    "allSegments": "All segments"
+    "allSegments": "All segments",
+    "drawnLabel": "Drawing: {title}",
+    "drawnNote": "This is a sample drawing. Photos appear once the workshop uploads them."
   },
   "orders": {
     "title": "My orders",

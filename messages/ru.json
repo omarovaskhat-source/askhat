@@ -1009,7 +1009,9 @@
     "topWorkshops": "Популярные цеха",
     "allWorkshops": "Все цеха",
     "segmentFilter": "Сегмент",
-    "allSegments": "Все сегменты"
+    "allSegments": "Все сегменты",
+    "drawnLabel": "Рисунок: {title}",
+    "drawnNote": "Это рисунок для примера. Фото появятся, когда цех их загрузит."
   },
   "orders": {
     "title": "Мои заказы",

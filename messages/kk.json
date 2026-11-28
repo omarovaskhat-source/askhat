@@ -1009,7 +1009,9 @@
     "topWorkshops": "Танымал цехтар",
     "allWorkshops": "Барлық цехтар",
     "segmentFilter": "Сегмент",
-    "allSegments": "Барлық сегмент"
+    "allSegments": "Барлық сегмент",
+    "drawnLabel": "Сурет: {title}",
+    "drawnNote": "Бұл үлгі сурет. Цех фото жүктегенде, фотолар шығады."
   },
   "orders": {
     "title": "Тапсырыстарым",
