@@ -1,7 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { signIn, signUp } from "./actions";
-import { KitchenIllustration } from "@/components/illustrations";
 import { ShieldCheck } from "lucide-react";
 
 export default async function LoginPage({
@@ -19,8 +18,15 @@ export default async function LoginPage({
 
   return (
     <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-2">
-      <div className="hidden lg:block">
-        <KitchenIllustration className="w-full" />
+      <div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/hero-kitchen.webp"
+          alt={t("photoAlt")}
+          width={800}
+          height={401}
+          className="aspect-[2/1] w-full rounded-3xl object-cover shadow-(--shadow-soft) ring-1 ring-line lg:aspect-[4/3]"
+        />
         <p className="mt-4 flex items-center gap-2 text-sm text-muted">
           <ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden="true" /> {t("sideNote")}
         </p>

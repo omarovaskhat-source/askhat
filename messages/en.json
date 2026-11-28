@@ -109,7 +109,8 @@
     "haveAccount": "Already have an account? Sign in",
     "noAccount": "No account? Sign up",
     "checkEmail": "We sent you a confirmation email. Follow the link in it.",
-    "sideNote": "Deal money is held by a partner bank and reaches the workshop only after your act."
+    "sideNote": "Deal money is held by a partner bank and reaches the workshop only after your act.",
+    "photoAlt": "Modern grey kitchen with wood-grain fronts"
   },
   "onboarding": {
     "title": "Complete your profile",
