@@ -5,7 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 export function NavLink({ href, variant, children }: { href: string; variant: "top" | "tab"; children: ReactNode }) {
   const pathname = usePathname();
-  const active = pathname === href || (href !== "/admin" && href !== "/dashboard" && pathname.startsWith(href + "/"));
+  const active = pathname === href || (href !== "/admin" && href !== "/dashboard" && href !== "/my-workshop" && pathname.startsWith(href + "/"));
   const cls =
     variant === "top"
       ? `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition ${

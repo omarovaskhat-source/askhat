@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import {
-  Bell, Building2, ChartColumn, Gavel, LayoutGrid, LogOut, Scale, Store, Users, FileText, House,
+  Bell, Building2, ChartColumn, Package, Gavel, LayoutGrid, LogOut, Scale, Store, Users, FileText, House,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -31,13 +31,15 @@ export async function Header() {
   if (role === "customer")
     items.push(
       { href: "/dashboard", label: t("home"), icon: House },
-      { href: "/deals", label: t("deals"), icon: FileText },
+      { href: "/catalog", label: t("catalog"), icon: LayoutGrid },
+      { href: "/deals", label: t("orders"), icon: Package },
       { href: "/workshops", label: t("workshops"), icon: Store },
     );
   if (role === "contractor")
     items.push(
       { href: "/dashboard", label: t("home"), icon: House },
       { href: "/deals", label: t("deals"), icon: FileText },
+      { href: "/my-workshop/products", label: t("products"), icon: Package },
       { href: "/my-workshop", label: t("myWorkshop"), icon: Store },
     );
   if (role === "expert") items.push({ href: "/expert", label: t("expert"), icon: Scale });
@@ -49,7 +51,7 @@ export async function Header() {
       { href: "/admin/users", label: t("adminUsers"), icon: Users },
       { href: "/admin/partners", label: t("adminPartners"), icon: Building2 },
     );
-  if (!role) items.push({ href: "/workshops", label: t("workshops"), icon: LayoutGrid });
+  if (!role) items.push({ href: "/catalog", label: t("catalog"), icon: LayoutGrid }, { href: "/workshops", label: t("workshops"), icon: Store });
 
   return (
     <>

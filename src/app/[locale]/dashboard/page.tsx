@@ -10,6 +10,7 @@ import { DealList } from "@/components/deal-list";
 import { NextActions } from "@/components/next-actions";
 import { WorkshopCover } from "@/components/illustrations";
 import { InstallHint } from "@/components/install-hint";
+import { CustomerHome } from "@/components/customer-home";
 import type { Deal, EscrowTx, PlatformSettings, Stage, Workshop } from "@/lib/types";
 
 export default async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
@@ -18,7 +19,8 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   const { profile } = await requireViewer();
   if (profile.role === "admin") redirect({ href: "/admin", locale });
   if (profile.role === "expert") redirect({ href: "/expert", locale });
-  const role = profile.role as "customer" | "contractor";
+  if (profile.role === "customer") return <CustomerHome profile={profile} locale={locale} />;
+  const role = profile.role as string as "customer" | "contractor";
 
   const t = await getTranslations("dashboard");
   const tc = await getTranslations("category");

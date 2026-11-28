@@ -260,9 +260,31 @@ async function expectText(page, text) {
   await partnerCard.locator("div.text-lg", { hasText: "1" }).first().waitFor();
   step("partner link attributes the sign-up");
 
+  // marketplace: workshop lists a product, customer finds it on the home page and orders it
+  await k.goto(`${BASE}/ru/my-workshop/products`);
+  await k.fill('input[name="title"]', "Кухня «Сканди»");
+  await k.selectOption('select[name="category"]', "kitchen");
+  await k.fill('input[name="price_from"]', "850000");
+  await k.fill('input[name="lead_time_days"]', "30");
+  await k.getByRole("button", { name: "Добавить товар" }).last().click();
+  await expectText(k, "Сохранено");
+  await c.goto(`${BASE}/ru/dashboard`);
+  await expectText(c, "Новинки от цехов");
+  await shot(c, "07-customer-home");
+  await c.getByText("Кухня «Сканди»").first().click();
+  await expectText(c, "от 850");
+  await c.fill('textarea[name="wish"]', "Светлые фасады, 3 м");
+  await c.getByRole("button", { name: "Заказать с безопасной сделкой" }).click();
+  await c.waitForURL(/\/deals\/[0-9a-f-]{36}$/);
+  await expectText(c, "Ждём замер");
+  await c.goto(`${BASE}/ru/deals`);
+  await expectText(c, "Мои заказы");
+  await shot(c, "08-customer-orders");
+  step("product listed, found on the home page and ordered");
+
   // localized views
   await c.goto(`${BASE}/kk/dashboard`);
-  await expectText(c, "Белсенді мәмілелер");
+  await expectText(c, "Санаттар");
   await shot(c, "05-dashboard-kk");
   await a.goto(`${BASE}/en/admin`);
   await expectText(a, "MVP success criteria");
