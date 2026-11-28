@@ -78,13 +78,6 @@ export async function StageEditor({
             <input name="duration_days" type="number" min={1} max={365} defaultValue={s?.duration_days ?? 7} className="input" />
           </label>
           <label>
-            <span className="label">{t("payoutMode")}</span>
-            <select name="payout_mode" defaultValue={s?.payout_mode ?? "on_accept"} className="input">
-              <option value="on_accept">{t("payoutOnAccept")}</option>
-              <option value="at_completion">{t("payoutAtCompletion")}</option>
-            </select>
-          </label>
-          <label>
             <span className="label">{t("autoAcceptHours")}</span>
             <input name="auto_accept_after_hours" type="number" min={1} defaultValue={s?.auto_accept_after_hours ?? ""} className="input" />
           </label>
@@ -97,10 +90,6 @@ export async function StageEditor({
           <label className="flex items-center gap-2">
             <input type="checkbox" name="payout_on_submit" defaultChecked={s?.payout_on_submit ?? false} />
             {t("payoutOnSubmit")}
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="in_advance" defaultChecked={s?.in_advance ?? true} />
-            {t("inAdvance")}
           </label>
         </div>
         <p className="text-xs text-muted">{t("criticalHint")}</p>

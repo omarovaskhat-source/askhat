@@ -7,7 +7,7 @@ import type { NextAction } from "@/lib/next-actions";
 
 const ICON: Record<NextAction["kind"], LucideIcon> = {
   sign: PenTool, fund: Landmark, accept: CircleCheck, approve_extra: Plus, fund_extra: Landmark,
-  review: Star, start: Hammer, submit: Handshake, rework: Wrench, wait_customer: Hourglass, fund_stage: Landmark, measure: Ruler, price: Calculator,
+  review: Star, start: Hammer, submit: Handshake, rework: Wrench, wait_customer: Hourglass, fund_stage: Landmark, measure: Ruler, price: Calculator, fund_balance: Landmark,
 };
 
 export async function NextActions({ actions, locale }: { actions: NextAction[]; locale: string }) {

@@ -41,6 +41,9 @@ export async function signDeal(_: ActionState, f: FormData) {
 export async function fundStage(_: ActionState, f: FormData) {
   return rpc("fund_stage", { p_stage: str(f, "stage_id") }, str(f, "deal_id"));
 }
+export async function fundBalance(_: ActionState, f: FormData) {
+  return rpc("fund_balance", { p_deal: str(f, "deal_id") }, str(f, "deal_id"));
+}
 export async function fundDeal(_: ActionState, f: FormData) {
   return rpc("fund_deal", { p_deal: str(f, "deal_id") }, str(f, "deal_id"));
 }
@@ -58,6 +61,7 @@ export async function updateDealTerms(_: ActionState, f: FormData): Promise<Acti
       description: str(f, "description") || null,
       address: str(f, "address") || null,
       warranty_months: Math.min(Math.max(num(f, "warranty_months") || 0, 0), 120),
+      prepay_percent: Math.min(Math.max(num(f, "prepay_percent") || 100, 10), 100),
       special_terms: str(f, "special_terms").slice(0, 4000) || null,
     })
     .eq("id", dealId);
@@ -82,9 +86,7 @@ function stageFields(f: FormData) {
     max_free_revisions: num(f, "max_free_revisions") || 0,
     auto_accept_after_hours: isCritical || !autoAccept ? null : autoAccept,
     payout_on_submit: !isCritical && f.get("payout_on_submit") === "on",
-    in_advance: f.get("in_advance") === "on",
     duration_days: Math.min(Math.max(num(f, "duration_days") || 7, 1), 365),
-    payout_mode: str(f, "payout_mode") === "at_completion" ? "at_completion" : "on_accept",
   };
 }
 

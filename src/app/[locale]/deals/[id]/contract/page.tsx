@@ -40,8 +40,8 @@ export default async function ContractPage({ params }: { params: Promise<{ local
 
   const paid = stages.filter((s) => Number(s.amount) > 0);
   const total = paid.reduce((a, s) => a + Number(s.amount), 0);
-  const advance = paid.filter((s) => s.in_advance !== false && !s.pre_contract);
-  const later = paid.filter((s) => s.in_advance === false && !s.pre_contract);
+  const prepay = deal.prepay_percent ?? 100;
+  const prepayAmount = Math.round((total * prepay) / 100);
   const free = stages.filter((s) => Number(s.amount) === 0);
   const customerFee = deal.customer_fee_percent ?? st.customer_fee_percent;
   const contractorFee = deal.contractor_fee_percent ?? st.contractor_fee_percent;
@@ -90,7 +90,7 @@ export default async function ContractPage({ params }: { params: Promise<{ local
             <thead>
               <tr className="border-b border-ink text-left">
                 <th className="py-1.5 pr-2">№</th><th className="pr-2">{t("colStage")}</th><th className="pr-2">{t("colDays")}</th>
-                <th className="pr-2">{t("colDates")}</th><th className="pr-2 text-right">{t("colAmount")}</th><th className="pr-2">{t("colPay")}</th><th>{t("colPayout")}</th>
+                <th className="pr-2">{t("colDates")}</th><th className="pr-2 text-right">{t("colAmount")}</th><th>{t("colPayout")}</th>
               </tr>
             </thead>
             <tbody>
@@ -103,12 +103,11 @@ export default async function ContractPage({ params }: { params: Promise<{ local
                     <td className="pr-2">{s.duration_days ?? 7}</td>
                     <td className="pr-2">{p ? `${date(p.start.toISOString(), locale)} – ${date(p.end.toISOString(), locale)}` : "—"}</td>
                     <td className="pr-2 text-right tabular-nums">{Number(s.amount) > 0 ? money(s.amount, locale) : t("free")}</td>
-                    <td className="pr-2">{Number(s.amount) === 0 ? "—" : s.in_advance !== false ? t("payAdvance") : t("payBefore")}</td>
                     <td>{Number(s.amount) === 0 ? "—" : s.payout_mode === "at_completion" ? t("payoutFinal") : t("payoutAccept")}</td>
                   </tr>
                 );
               })}
-              <tr className="font-bold"><td /><td className="py-1.5">{t("total")}</td><td /><td /><td className="pr-2 text-right tabular-nums">{money(total, locale)}</td><td /><td /></tr>
+              <tr className="font-bold"><td /><td className="py-1.5">{t("total")}</td><td /><td /><td className="pr-2 text-right tabular-nums">{money(total, locale)}</td><td /></tr>
             </tbody>
           </table>
         </div>
@@ -117,9 +116,9 @@ export default async function ContractPage({ params }: { params: Promise<{ local
         <H n={4}>{t("s4")}</H>
         <ol className="list-decimal space-y-1 pl-5">
           {free.length > 0 && <li>{t("payFree", { stages: free.map((s) => s.title).join(", ") })}</li>}
-          <li>{t("payAdvanceText", { stages: advance.map((s) => s.title).join(", ") || "—", amount: money(advance.reduce((a, s) => a + Number(s.amount), 0), locale), bank: st.bank_partner_name })}</li>
-          {later.length > 0 && <li>{t("payLaterText", { stages: later.map((s) => s.title).join(", ") })}</li>}
-          <li>{t("payoutText", { hours: st.payout_delay_hours })}</li>
+          <li>{t("payPrepay", { percent: prepay, amount: money(prepayAmount, locale), bank: st.bank_partner_name })}</li>
+          {prepay < 100 && <li>{t("payRemainder", { amount: money(total - prepayAmount, locale) })}</li>}
+          <li>{t("payoutStages", { hours: st.payout_delay_hours })}</li>
           <li>{deal.fee_waived ? t("feesWaived") : t("feesText", { customer: customerFee, contractor: contractorFee })}</li>
         </ol>
 

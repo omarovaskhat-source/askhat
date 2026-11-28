@@ -18,7 +18,7 @@ import { Gantt } from "@/components/gantt";
 import { planSchedule } from "@/lib/schedule";
 import { PhotoPicker } from "@/components/photo-picker";
 import {
-  cancelDeal, fundDeal, leaveReview, proposeExtra, signDeal, updateDealTerms, sendChatText, sendChatMedia,
+  cancelDeal, fundDeal, fundBalance, leaveReview, proposeExtra, signDeal, updateDealTerms, sendChatText, sendChatMedia,
 } from "./actions";
 
 export default async function DealPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -82,10 +82,15 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
   const mySignedVersion = signsAsContractor ? deal.contractor_signed_version : isCustomer ? deal.customer_signed_version : null;
 
   const regularTotal = stages.filter((s) => s.kind === "regular").reduce((a, s) => a + Number(s.amount), 0);
-  // advance = stages reserved right after signing; the rest is reserved before each starts
-  const advanceStages = stages.filter((s) => s.kind === "regular" && s.in_advance !== false && !s.is_funded && Number(s.amount) > 0);
-  const advanceTotal = advanceStages.reduce((a, s) => a + Number(s.amount), 0);
-  const customerFee = deal.fee_waived ? 0 : Math.round(advanceTotal * Number(deal.customer_fee_percent ?? settings.customer_fee_percent)) / 100;
+  // the customer pays per the contract: prepay_percent after signing, the remainder in one payment
+  const contractTotal = stages.filter((s) => s.kind === "regular" && !s.pre_contract).reduce((a, s) => a + Number(s.amount), 0);
+  const prepay = deal.prepay_percent ?? 100;
+  const feePct = Number(deal.customer_fee_percent ?? settings.customer_fee_percent);
+  const prepayAmount = Math.round((contractTotal * prepay) / 100);
+  const prepayFee = deal.fee_waived ? 0 : Math.round(prepayAmount * feePct) / 100;
+  const balance = Math.max(contractTotal - Number(deal.deposited_amount ?? 0), 0);
+  const balanceFee = deal.fee_waived ? 0 : Math.round(balance * feePct) / 100;
+  const balanceNeeded = deal.status === "active" && balance > 0 && stages.some((x) => x.kind === "regular" && !x.pre_contract && !x.is_funded && !x.closed_at);
   const preStages = stages.filter((s) => s.pre_contract).sort((a, b) => a.position - b.position);
   const measure = preStages[0];
   const design = preStages[1];
@@ -122,7 +127,7 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
       if (!w) return t("wait.sign", { name: `${workshop.name} (${contractorName})` });
       if (!c) return t("wait.sign", { name: customerName });
     }
-    if (phase === 4) return t("wait.advance", { name: customerName });
+    if (phase === 4) return t("wait.payment", { name: customerName, percent: prepay });
     return null;
   })();
   const countable = stages.filter((x) => x.kind === "regular" || x.is_funded);
@@ -238,24 +243,30 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
           <Link href={`/deals/${deal.id}/contract`} className="link inline-flex items-center gap-1 text-sm"><FileSignature className="h-4 w-4" aria-hidden="true" />{t("openSignedContract")}</Link>
         )}
 
-        {/* funding */}
+        {/* payment per the contract */}
         {deal.status === "awaiting_funding" && (
           <div className="border-t border-line pt-3 text-sm">
             {isCustomer ? (
               <ActionForm action={fundDeal} className="flex flex-wrap items-center gap-3">
                 <input type="hidden" name="deal_id" value={deal.id} />
-                <span>
-                  {t("fundAdvance", {
-                    stages: advanceStages.map((x) => x.title).join(", "),
-                    amount: money(advanceTotal, locale),
-                    fee: money(customerFee, locale),
-                    total: money(advanceTotal + customerFee, locale),
-                  })}
-                </span>
-                <SubmitButton>{t("fundMock")}</SubmitButton>
+                <span>{t("payContract", { percent: prepay, amount: money(prepayAmount, locale), fee: money(prepayFee, locale), total: money(prepayAmount + prepayFee, locale) })}</span>
+                <SubmitButton>{t("payMock")}</SubmitButton>
               </ActionForm>
             ) : (
               <span>{t("waitingFunding")}</span>
+            )}
+          </div>
+        )}
+        {balanceNeeded && (
+          <div className="rounded-xl bg-wood-50 p-3 text-sm ring-1 ring-wood-100">
+            {isCustomer ? (
+              <ActionForm action={fundBalance} className="flex flex-wrap items-center gap-3">
+                <input type="hidden" name="deal_id" value={deal.id} />
+                <span className="font-medium">{t("payBalance", { amount: money(balance, locale), fee: money(balanceFee, locale), total: money(balance + balanceFee, locale) })}</span>
+                <SubmitButton>{t("payMock")}</SubmitButton>
+              </ActionForm>
+            ) : (
+              <span className="font-medium text-wood-700">{t("waitBalance", { amount: money(balance, locale) })}</span>
             )}
           </div>
         )}
@@ -295,6 +306,11 @@ export default async function DealPage({ params }: { params: Promise<{ locale: s
                 <input name="title" defaultValue={deal.title} className="input" required />
                 <textarea name="description" defaultValue={deal.description ?? ""} rows={3} className="input" />
                 <input name="address" defaultValue={deal.address ?? ""} className="input" placeholder={t("address")} />
+                <label className="block">
+                  <span className="label">{t("prepayPercent")}</span>
+                  <input name="prepay_percent" type="number" min={10} max={100} defaultValue={deal.prepay_percent ?? 100} className="input" />
+                  <span className="mt-1 block text-xs text-muted">{t("prepayHint")}</span>
+                </label>
                 <label className="block">
                   <span className="label">{t("warranty")}</span>
                   <input name="warranty_months" type="number" min={0} max={120} defaultValue={deal.warranty_months ?? 12} className="input" />

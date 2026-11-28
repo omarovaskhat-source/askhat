@@ -40,7 +40,7 @@
     "trust3": "Payout within 24 hours",
     "trust3sub": "after the act is signed",
     "howEyebrow": "How it works",
-    "howSub": "Measurement and the design project are free. After the design is approved the workshop prices the work, you sign the contract together, the materials advance waits in the bank, and the workshop gets full payment after your final acceptance.",
+    "howSub": "Measurement and the design project are free. After the sketch is approved you sign the contract and pay into the nominee account. The platform pays the workshop stage by stage — only for work you accepted.",
     "stMeasure": {
       "title": "Measurement — free",
       "text": "A craftsman takes measurements. Contract and prices come after."
@@ -270,7 +270,7 @@
     "category": "Category",
     "address": "Site address",
     "total": "Estimated amount, ₸ (refined after measuring)",
-    "useTemplates": "Deal path: free measurement → design project (included in the price) → the workshop prices the work → contract → materials advance → production → installation and final acceptance.",
+    "useTemplates": "Deal path: free measurement → design project (included) → the workshop prices the work → contract → contract payment → production and installation with stage-by-stage acceptance.",
     "create": "Create draft",
     "aiTitle": "Describe the order — the assistant drafts the deal",
     "aiSub": "Write in your own words: what furniture, sizes, materials, wishes. The assistant proposes stages, amounts and acceptance criteria, and you review and edit everything.",
@@ -365,7 +365,7 @@
       "request": "Request",
       "measure": "Measure",
       "agree": "Contract",
-      "advance": "Advance",
+      "advance": "Payment",
       "work": "Work",
       "done": "Done",
       "design": "Design"
@@ -381,7 +381,8 @@
       "designStart": "Measurement accepted. Waiting for {name} to start the design project (free, included in the price).",
       "designWork": "{name} is preparing sketches and a 3D model with dimensions.",
       "designAccept": "Sketch ready: waiting for the customer ({name}) to approve.",
-      "pricing": "Design approved. {name} is pricing the work: set stage amounts and durations, then both parties sign the contract."
+      "pricing": "Design approved. {name} is pricing the work: set stage amounts and durations, then both parties sign the contract.",
+      "payment": "Contract signed. Waiting for the contract payment from the customer ({name}): {percent}% of the amount."
     },
     "signAfterMeasure": "The contract can be signed after the measurement is accepted.",
     "fundAdvance": "Advance ({stages}): {amount} + fee {fee} = {total}",
@@ -394,7 +395,13 @@
     "warranty": "Warranty, months",
     "specialTerms": "Special contract terms",
     "specialTermsPlaceholder": "E.g. MDF enamel fronts RAL 6019, Blum hardware, waste removal by the workshop",
-    "editContractTerms": "Contract terms: description, address, warranty, special terms"
+    "editContractTerms": "Contract terms: description, address, warranty, special terms",
+    "payContract": "Contract payment: {percent}% of the amount = {amount} + fee {fee} = {total}",
+    "payMock": "Pay (test)",
+    "payBalance": "Contract balance: {amount} + fee {fee} = {total}. The workshop cannot start the next stage without it.",
+    "waitBalance": "Waiting for the customer to pay the contract balance: {amount}.",
+    "prepayPercent": "Prepayment, % of the contract amount",
+    "prepayHint": "How much the customer pays right after signing. The rest is paid in one payment when the next stage needs it."
   },
   "stage": {
     "stage": "Stage",
@@ -474,7 +481,8 @@
     "durationDays": "Duration, days",
     "payoutMode": "When the workshop is paid",
     "payoutOnAccept": "Right after the stage is accepted",
-    "daysShort": "d"
+    "daysShort": "d",
+    "waitBalanceStage": "This stage starts once the customer pays the contract balance."
   },
   "expert": {
     "title": "My disputes",
@@ -561,7 +569,9 @@
       "expert_escalation_reminder": "An expert will carry out the stage acceptance in 24 h",
       "workshop_status_changed": "Your workshop status changed",
       "stage_funded": "Stage payment reserved",
-      "stage_funding_due": "Time to reserve payment for the next stage"
+      "stage_funding_due": "Time to reserve payment for the next stage",
+      "balance_due": "Time to pay the contract balance",
+      "balance_paid": "Contract balance paid"
     }
   },
   "errors": {
@@ -636,7 +646,8 @@
     "telegram_failed": "Telegram rejected the setup. Check the bot token.",
     "measurement_not_accepted": "First the workshop measures and the customer accepts it — then the contract is signed.",
     "staff_only": "Available to platform staff only.",
-    "amounts_missing": "The workshop must price every paid stage before the contract is signed."
+    "amounts_missing": "The workshop must price every paid stage before the contract is signed.",
+    "nothing_to_pay": "The contract is already fully paid."
   },
   "footer": {
     "tagline": "Safe deals with furniture workshops",
@@ -671,7 +682,8 @@
       "wait_customer": "Waiting for acceptance of “{stage}”",
       "fund_stage": "Reserve payment for “{stage}”",
       "measure": "Do the measurement: “{stage}”",
-      "price": "Price the stages and set deadlines"
+      "price": "Price the stages and set deadlines",
+      "fund_balance": "Pay the contract balance"
     }
   },
   "partners": {
@@ -717,10 +729,10 @@
     },
     "moneyTitle": "Your money's journey",
     "money": {
-      "m1": "After the free measurement you sign the contract and reserve an advance in the partner bank's nominee account ({bank}). Neither Senim nor the workshop can spend it.",
+      "m1": "After the free measurement and design you sign the contract and pay into the partner bank's nominee account ({bank}). Neither Senim nor the workshop can spend it.",
       "m2": "The workshop completes a stage and uploads photos, receipts or documents.",
       "m3": "You check the work against the criteria and sign the act. If you stay silent for {silent} h, an expert accepts a critical stage.",
-      "m4": "The bank pays the workshop for that stage within {hours} h. The rest stays in the bank."
+      "m4": "The platform pays the workshop for an accepted stage within {hours} h. The rest stays in the bank."
     },
     "disputeTitle": "If something goes wrong",
     "disputeText": "Open a dispute instead of signing the act. A randomly assigned technical expert checks the work against the contract criteria and within {days} business days decides: pay the workshop, refund you, or split. Their fee is fixed and does not depend on the decision.",
@@ -884,6 +896,9 @@
     "customer": "Customer",
     "contractor": "Contractor",
     "signedAt": "Signed {at} (version {v})",
-    "notSigned": "Not signed yet"
+    "notSigned": "Not signed yet",
+    "payPrepay": "After the sketch is approved and the contract signed, the Customer deposits {percent}% of the contract amount — {amount} — into the nominee account ({bank}).",
+    "payRemainder": "The remainder — {amount} — is paid by the Customer in one payment when the next stage needs it; the Contractor does not start a stage without payment.",
+    "payoutStages": "The platform pays the Contractor stage by stage: each stage within {hours} h after the Customer accepts it."
   }
 }

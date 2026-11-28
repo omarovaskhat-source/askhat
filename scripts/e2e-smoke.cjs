@@ -184,11 +184,10 @@ async function expectText(page, text) {
 
   // advance
   await c.reload();
-  await expectText(c, "Аванс (");
-  await c.getByRole("button", { name: "Зарезервировать (тест)" }).click();
+  await expectText(c, "Оплата по договору: 100%");
+  await c.getByRole("button", { name: "Оплатить (тест)" }).click();
   await expectText(c, "В работе");
-  await expectText(c, "Зарезервировать оплату этапа");
-  step("customer reserved the materials advance; later stages are paid when due");
+  step("customer paid per the contract in one payment");
 
   // contractor: design stage, upload, submit
   await k.reload();
@@ -207,9 +206,9 @@ async function expectText(page, text) {
   await shot(c, "03-stage-submitted");
   await c.getByRole("button", { name: "Принять и подписать акт" }).click();
   await expectText(c, "Акт SNM-");
-  await expectText(c, "ждёт финальной приёмки");
+  await expectText(c, "запланировано");
   await shot(c, "04-stage-accepted");
-  step("materials accepted: act signed, money held until the final acceptance");
+  step("materials accepted: act signed, platform pays the workshop for the stage");
 
   // printable act
   await c.getByRole("link", { name: /Открыть акт/ }).first().click();

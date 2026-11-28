@@ -4,9 +4,9 @@
 reset role;
 update stage_templates set duration_days = 3, default_share_percent = 0, fixed_amount = null, pre_contract = true, in_advance = false, payout_mode = 'on_accept', depends_on = '{}' where code = 'measure';
 update stage_templates set duration_days = 7, default_share_percent = 0, fixed_amount = null, pre_contract = true, in_advance = false, payout_mode = 'on_accept', depends_on = '{measure}', payout_on_submit = false where code = 'design';
-update stage_templates set duration_days = 7, default_share_percent = 40, fixed_amount = null, pre_contract = false, in_advance = true, payout_mode = 'at_completion', depends_on = '{design}', payout_on_submit = false where code = 'materials';
-update stage_templates set duration_days = 21, default_share_percent = 45, fixed_amount = null, pre_contract = false, in_advance = false, payout_mode = 'at_completion', depends_on = '{materials}' where code = 'production';
-update stage_templates set duration_days = 3, default_share_percent = 15, fixed_amount = null, pre_contract = false, in_advance = false, payout_mode = 'on_accept', depends_on = '{production}' where code = 'delivery';
+update stage_templates set duration_days = 7, default_share_percent = 40, fixed_amount = null, pre_contract = false, in_advance = true, payout_mode = 'on_accept', depends_on = '{design}', payout_on_submit = false where code = 'materials';
+update stage_templates set duration_days = 21, default_share_percent = 45, fixed_amount = null, pre_contract = false, in_advance = true, payout_mode = 'on_accept', depends_on = '{materials}' where code = 'production';
+update stage_templates set duration_days = 3, default_share_percent = 15, fixed_amount = null, pre_contract = false, in_advance = true, payout_mode = 'on_accept', depends_on = '{production}' where code = 'delivery';
 update platform_settings set free_deals_limit = 0;
 update profiles set role = 'customer' where id = test.id('C');
 update profiles set role = 'contractor' where id = test.id('K');
@@ -50,31 +50,39 @@ select test.act_as('K');
 update deal_stages set amount = 400000 where id = test.stage('D4', 'materials');
 update deal_stages set amount = 450000 where id = test.stage('D4', 'production');
 update deal_stages set amount = 150000 where id = test.stage('D4', 'delivery');
-update deals set special_terms = 'Фасады МДФ эмаль RAL 6019', warranty_months = 24 where id = test.id('D4');
+update deals set special_terms = 'Фасады МДФ эмаль RAL 6019', warranty_months = 24, prepay_percent = 70 where id = test.id('D4');
 select test.act_as('C');
 select sign_deal(test.id('D4'), (select version from deals where id = test.id('D4')));
 select test.act_as('K');
 select sign_deal(test.id('D4'), (select version from deals where id = test.id('D4')));
 select test.act_as('C');
-select fund_deal(test.id('D4'));
-select test.check((select amount from escrow_transactions where deal_id = test.id('D4') and type = 'deposit' and stage_id is null)
-  = (select round(amount * 1.02, 2) from deal_stages where id = test.stage('D4','materials')), 'advance = materials + 2%');
 
--- materials and production accepted: money stays in the bank
+-- payment 1: 70 % of the contract after signing (no per-stage payments)
+select fund_deal(test.id('D4'));
+select test.check((select deposited_amount from deals where id = test.id('D4')) = 700000, '70 % deposited');
+select test.check((select amount from escrow_transactions where deal_id = test.id('D4') and type = 'deposit') = 714000, '700 000 + 2 %');
+select test.check((select is_funded from deal_stages where id = test.stage('D4','materials')), 'materials covered');
+select test.check(not (select is_funded from deal_stages where id = test.stage('D4','production')), 'production not covered by 700 000 - 400 000');
+
+-- the platform pays the workshop stage by stage
 select test.pass_stage('D4', 'materials');
 select test.act_as('C');
-select fund_stage(test.stage('D4', 'production'));
-select test.pass_stage('D4', 'production');
-select test.act_as('C');
-select test.check((select count(*) from escrow_transactions where deal_id = test.id('D4') and type = 'release' and status = 'held') = 2, 'materials + production held');
+select test.check((select count(*) from escrow_transactions where deal_id = test.id('D4') and type = 'release' and status = 'scheduled') = 1, 'materials paid out on acceptance');
+select test.check(exists (select 1 from notifications where user_id = test.id('C') and type = 'balance_due'), 'customer reminded about the remainder');
+select test.act_as('K');
+select test.expect_error($$select start_stage(test.stage('D4','production'))$$, 'stage_not_funded');
 
--- final acceptance releases everything
-select fund_stage(test.stage('D4', 'delivery'));
+-- payment 2: the remainder in one go
+select test.act_as('C');
+select fund_balance(test.id('D4'));
+select test.check((select deposited_amount from deals where id = test.id('D4')) = 1000000, 'contract fully deposited');
+select test.expect_error($$select fund_balance(test.id('D4'))$$, 'nothing_to_pay');
+select test.pass_stage('D4', 'production');
 select test.pass_stage('D4', 'delivery');
 select test.act_as('C');
 select test.check((select status from deals where id = test.id('D4')) = 'completed', 'deal completed');
-select test.check(not exists (select 1 from escrow_transactions where deal_id = test.id('D4') and status = 'held'), 'nothing held after completion');
-select test.check((select count(*) from escrow_transactions where deal_id = test.id('D4') and type = 'release' and status = 'scheduled') = 3, 'all three paid stages scheduled to the workshop');
+select test.check((select count(*) from escrow_transactions where deal_id = test.id('D4') and type = 'release') = 3, 'three stage payouts to the workshop');
+select test.check((select sum(case when type = 'deposit' then amount else -amount end) from escrow_transactions where deal_id = test.id('D4')) = 0, 'escrow empty at the end');
 
 reset role;
 \echo 'workshop path: all checks passed'

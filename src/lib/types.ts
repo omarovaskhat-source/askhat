@@ -64,6 +64,8 @@ export interface Deal {
   completed_at: string | null;
   cancel_reason: string | null;
   warranty_months?: number;
+  prepay_percent?: number;
+  deposited_amount?: number;
   special_terms?: string | null;
   created_at: string;
 }

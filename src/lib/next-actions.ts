@@ -5,7 +5,7 @@ export type NextAction = {
   dealTitle: string;
   kind:
     | "sign" | "fund" | "accept" | "approve_extra" | "fund_extra" | "review"
-    | "start" | "submit" | "rework" | "wait_customer" | "fund_stage" | "measure" | "price";
+    | "start" | "submit" | "rework" | "wait_customer" | "fund_stage" | "measure" | "price" | "fund_balance";
   stageTitle?: string;
   deadline?: string | null; // ISO, when something happens automatically
   urgent?: boolean;
@@ -54,6 +54,9 @@ export function nextActions(opts: {
     if (d.status === "awaiting_funding" && role === "customer") out.push({ ...base, kind: "fund" });
     if (d.status === "completed" && !reviewedDealIds.has(d.id)) out.push({ ...base, kind: "review" });
     if (d.status !== "active") continue;
+    if (role === "customer" && own.some((x) => x.kind === "regular" && !x.pre_contract && !x.is_funded && !x.closed_at)) {
+      out.push({ ...base, kind: "fund_balance", urgent: true });
+    }
 
     for (const s of byDeal.get(d.id) ?? []) {
       const st = { ...base, stageTitle: s.title };
@@ -69,12 +72,6 @@ export function nextActions(opts: {
         const urgent = !!deadline && new Date(deadline).getTime() - Date.now() < 24 * HOUR;
         out.push({ ...st, kind: role === "customer" ? "accept" : "wait_customer", deadline, urgent: role === "customer" && urgent });
       }
-      const depsClosed = deps
-        .filter((x) => x.stage_id === s.id)
-        .every((x) => own.find((y) => y.id === x.depends_on_stage_id)?.closed_at);
-      if (role === "customer" && s.kind === "regular" && s.status === "draft" && !s.is_funded && depsClosed) {
-        out.push({ ...st, kind: "fund_stage", urgent: true });
-      }
       if (role === "contractor") {
         if (s.status === "in_progress") out.push({ ...st, kind: s.revision_count > 0 ? "rework" : "submit" });
         if (s.status === "draft" && s.is_funded) {
@@ -86,6 +83,6 @@ export function nextActions(opts: {
       }
     }
   }
-  const order: NextAction["kind"][] = ["accept", "fund", "fund_stage", "price", "sign", "measure", "fund_extra", "approve_extra", "rework", "submit", "start", "review", "wait_customer"];
+  const order: NextAction["kind"][] = ["accept", "fund", "fund_balance", "fund_stage", "price", "sign", "measure", "fund_extra", "approve_extra", "rework", "submit", "start", "review", "wait_customer"];
   return out.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || order.indexOf(a.kind) - order.indexOf(b.kind));
 }
