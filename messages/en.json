@@ -450,6 +450,11 @@
     "not_an_expert": "The user is not an expert.",
     "dispute_not_open": "The dispute is already closed.",
     "dependency_cycle": "Stage dependencies form a cycle.",
-    "dependency_must_be_in_same_deal": "The stage belongs to another deal."
+    "dependency_must_be_in_same_deal": "The stage belongs to another deal.",
+    "email_not_confirmed": "Email not confirmed. Open the link from the email or ask the admin to turn off email confirmation.",
+    "email_rate_limit": "Too many emails in a short time. Wait an hour or ask the admin to turn off email confirmation.",
+    "user_already_exists": "This email is already registered. Sign in or use another address.",
+    "email_address_invalid": "This email can't be used. Check the address or use another one.",
+    "signup_disabled": "Sign-up is currently disabled. Contact the administrator."
   }
 }
