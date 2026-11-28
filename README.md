@@ -50,7 +50,7 @@ update public.profiles set role = 'admin', onboarded_at = now(), data_consent_at
 where id = (select id from auth.users where email = 'you@example.com');
 ```
 
-На проде: `npx supabase link` → `npx supabase db push`. Задачи `pg_cron` (таймауты этапов и выплаты) создаются миграцией автоматически.
+На проде без командной строки: Supabase → **SQL Editor** → вставить целиком `supabase/setup.sql` (все миграции одним файлом) → **Run**. Либо через CLI: `npx supabase link` → `npx supabase db push`. После правок миграций пересоберите `setup.sql`: `scripts/build-setup-sql.sh`. Задачи `pg_cron` (таймауты этапов и выплаты) создаются миграцией автоматически.
 
 ## Проверки
 
