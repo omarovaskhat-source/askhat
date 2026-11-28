@@ -26,7 +26,6 @@ export async function saveSettings(_: ActionState, f: FormData) {
       dispute_business_days: Number(s(f, "dispute_business_days")),
       expert_fee: Number(s(f, "expert_fee")),
       bank_partner_name: s(f, "bank_partner_name"),
-      updated_at: new Date().toISOString(),
     })
     .eq("id", true);
   return done("/admin", error);
