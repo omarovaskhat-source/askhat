@@ -16,6 +16,7 @@ const KNOWN = [
   "extra_stage_not_approved", "deal_not_completed", "admin_only", "workshop_not_found",
   "cannot_change_own_role", "cannot_block_self", "not_an_expert", "dispute_not_open",
   "dependency_cycle", "dependency_must_be_in_same_deal", "measurement_not_accepted", "staff_only", "amounts_missing", "nothing_to_pay",
+  "segment_not_allowed", "segment_requirements_not_met", "guarantee_insufficient", "application_not_pending", "comment_required",
 ] as const;
 
 /** Map a Postgres/PostgREST error to a translation key under "errors.*". */

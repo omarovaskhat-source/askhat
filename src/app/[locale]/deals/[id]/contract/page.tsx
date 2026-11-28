@@ -140,6 +140,7 @@ export default async function ContractPage({ params }: { params: Promise<{ local
 
         <H n={7}>{t("s7")}</H>
         <p>{t("disputeText", { days: st.dispute_business_days })}</p>
+        {Number(w.guarantee_balance) > 0 && <p className="mt-1">{t("guaranteeText", { amount: money(w.guarantee_balance, locale), bank: st.bank_partner_name })}</p>}
 
         <H n={8}>{t("s8")}</H>
         <p>{t("warrantyText", { months: deal.warranty_months ?? 12 })}</p>

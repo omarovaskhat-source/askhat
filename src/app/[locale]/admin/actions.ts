@@ -92,3 +92,44 @@ export async function connectTelegram(_: ActionState, _f: FormData): Promise<Act
   }
   return { ok: true };
 }
+
+export async function saveSegmentSettings(_: ActionState, f: FormData) {
+  const supabase = await createClient();
+  const num = (k: string) => Number(s(f, k));
+  const { error } = await supabase
+    .from("platform_settings")
+    .update({
+      guarantee_comfort: num("guarantee_comfort"),
+      guarantee_business: num("guarantee_business"),
+      guarantee_premium: num("guarantee_premium"),
+      business_min_deals: num("business_min_deals"),
+      business_min_rating: num("business_min_rating"),
+      premium_min_deals: num("premium_min_deals"),
+      premium_min_rating: num("premium_min_rating"),
+      guarantee_enforced: f.get("guarantee_enforced") === "on",
+    })
+    .eq("id", true);
+  return done("/admin", error);
+}
+
+export async function decideSegment(_: ActionState, f: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_decide_segment", {
+    p_application: s(f, "application_id"),
+    p_approve: s(f, "decision") === "approve",
+    p_comment: s(f, "comment") || null,
+  });
+  return done("/admin/workshops", error);
+}
+
+export async function spendGuarantee(_: ActionState, f: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_use_guarantee", {
+    p_workshop: s(f, "workshop_id"),
+    p_deal: s(f, "deal_id") || null,
+    p_type: s(f, "type"),
+    p_amount: Number(s(f, "amount")),
+    p_comment: s(f, "comment"),
+  });
+  return done("/admin/workshops", error);
+}

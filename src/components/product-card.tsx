@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { BadgeCheck, Star, Timer } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { money } from "@/lib/format";
+import { SegmentBadge } from "@/components/segment";
 import { categoryIcon, categoryTone, type Product } from "@/lib/catalog";
 
 export async function ProductCard({
@@ -9,7 +10,7 @@ export async function ProductCard({
 }: {
   product: Product;
   photoUrl: string | null;
-  workshop: { name: string; rating: number | null } | null;
+  workshop: { name: string; rating: number | null; reviews?: number } | null;
   locale: string;
 }) {
   const t = await getTranslations("market");
@@ -26,6 +27,7 @@ export async function ProductCard({
         <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-brand-700 shadow-sm">
           <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> {t("safeDeal")}
         </span>
+        {p.segment && p.segment !== "comfort" && <SegmentBadge segment={p.segment} className="absolute top-2 right-2 shadow-sm" />}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
         <div className="text-base font-bold tabular-nums">
@@ -36,7 +38,7 @@ export async function ProductCard({
           {workshop && (
             <span className="inline-flex min-w-0 items-center gap-1">
               <span className="truncate">{workshop.name}</span>
-              {workshop.rating && <><Star className="h-3 w-3 fill-wood-500 text-wood-500" aria-hidden="true" />{workshop.rating}</>}
+              {workshop.rating && <><Star className="h-3 w-3 fill-wood-500 text-wood-500" aria-hidden="true" />{Number(workshop.rating).toFixed(1)}{workshop.reviews ? ` (${workshop.reviews})` : ""}</>}
             </span>
           )}
           {p.lead_time_days && <span className="inline-flex items-center gap-1"><Timer className="h-3 w-3" aria-hidden="true" />{t("days", { n: p.lead_time_days })}</span>}

@@ -282,6 +282,35 @@ async function expectText(page, text) {
   await shot(c, "08-customer-orders");
   step("product listed, found on the home page and ordered");
 
+  // segments: admin lowers the business thresholds, workshop tops up the guarantee and applies, admin approves
+  await a.goto(`${BASE}/ru/admin`);
+  await a.fill('input[name="business_min_deals"]', "0");
+  await a.fill('input[name="business_min_rating"]', "0");
+  await a.locator("form", { has: a.locator('input[name="business_min_deals"]') }).getByRole("button", { name: "Сохранить" }).click();
+  await a.locator("form", { has: a.locator('input[name="business_min_deals"]') }).getByText("Сохранено").waitFor();
+  await k.goto(`${BASE}/ru/my-workshop/segment`);
+  await expectText(k, "Гарантийный фонд");
+  await k.fill('input[name="amount"]', "1500000");
+  await k.getByRole("button", { name: "Пополнить фонд" }).click();
+  await expectText(k, "Фонд пополнен");
+  await k.fill('input[name="staff_count"]', "12");
+  await k.fill('input[name="years_experience"]', "8");
+  await k.fill('textarea[name="materials"]', "Натуральный шпон ореха, Blum, Egger");
+  await k.getByRole("button", { name: "Отправить заявку" }).click();
+  await expectText(k, "на рассмотрении");
+  await shot(k, "09-segment");
+  await a.goto(`${BASE}/ru/admin/workshops`);
+  await expectText(a, "Пороги выполнены");
+  const appForm = a.locator("form", { has: a.locator('input[name="application_id"]') }).first();
+  await appForm.getByRole("button", { name: "Применить" }).click();
+  await a.waitForLoadState("networkidle");
+  await k.goto(`${BASE}/ru/workshops?segment=business`);
+  await k.locator("h2", { hasText: "Цех" }).first().waitFor();
+  await shot(k, "10-workshops-business");
+  await k.goto(`${BASE}/ru/my-workshop/products`);
+  await k.locator('select[name="segment"] option[value="business"]').first().waitFor({ state: "attached" });
+  step("segment: guarantee topped up, qualification approved, business unlocked");
+
   // localized views
   await c.goto(`${BASE}/kk/dashboard`);
   await expectText(c, "Санаттар");

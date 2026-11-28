@@ -9,6 +9,7 @@ import { Gallery } from "@/components/gallery";
 import { WorkshopCover } from "@/components/illustrations";
 import { BadgeCheck, MapPin, Star } from "lucide-react";
 import type { Workshop } from "@/lib/types";
+import { RatingLine, SegmentBadge } from "@/components/segment";
 
 export default async function WorkshopPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
@@ -47,16 +48,20 @@ export default async function WorkshopPage({ params }: { params: Promise<{ local
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="card space-y-3 lg:col-span-2">
           <div className="flex flex-wrap gap-2">
+            <SegmentBadge segment={w.segment} />
             {w.categories.map((c) => <Badge key={c}>{tc(c)}</Badge>)}
             <Badge tone={w.status === "verified" ? "green" : "amber"}>{w.status === "verified" && <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />}{t(`status.${w.status}`)}</Badge>
             <span className="inline-flex items-center gap-1 text-xs text-muted"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{w.city}</span>
           </div>
+          <RatingLine w={w} locale={locale} full />
           <p className="whitespace-pre-line text-sm">{localized(w.description, locale)}</p>
           <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
             <div><dt className="text-muted">{t("city")}</dt><dd>{w.city}</dd></div>
             <div><dt className="text-muted">{t("bin")}</dt><dd>{w.bin}</dd></div>
             <div><dt className="text-muted">{t("rating")}</dt><dd className="inline-flex items-center gap-1 font-semibold text-wood-700"><Star className="h-4 w-4 fill-current" aria-hidden="true" />{w.rating ?? "—"}</dd></div>
             <div><dt className="text-muted">{t("deals")}</dt><dd>{w.completed_deals_count}</dd></div>
+            {w.staff_count != null && <div><dt className="text-muted">{t("staff")}</dt><dd>{w.staff_count}</dd></div>}
+            {w.years_experience != null && <div><dt className="text-muted">{t("experience")}</dt><dd>{t("years", { n: w.years_experience })}</dd></div>}
           </dl>
           {mediaUrls.length > 0 ? (
             <Gallery items={mediaUrls.map((src) => ({ src, alt: w.name }))} />

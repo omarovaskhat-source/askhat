@@ -29,6 +29,7 @@ export async function saveProduct(_: ActionState, f: FormData): Promise<ActionSt
     price_from: Number(str(f, "price_from").replace(/\s/g, "")) || null,
     lead_time_days: Number(str(f, "lead_time_days")) || null,
     is_active: f.get("is_active") === "on",
+    segment: ["business", "premium"].includes(str(f, "segment")) ? str(f, "segment") : "comfort",
   };
   const id = str(f, "id");
   if (id) {

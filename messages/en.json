@@ -224,7 +224,17 @@
       "suspended": "Suspended",
       "excluded": "Excluded"
     },
-    "sub": "Every workshop is checked by hand: BIN, taxes, court cases."
+    "sub": "Every workshop is checked by hand: BIN, taxes, court cases.",
+    "allSegments": "All segments",
+    "sortBy": "Sort:",
+    "sort": {
+      "rating": "by rating",
+      "deals": "by deals",
+      "on_time": "on time"
+    },
+    "staff": "Staff",
+    "experience": "Experience",
+    "years": "{n} yrs"
   },
   "verification": {
     "title": "What we checked",
@@ -261,7 +271,9 @@
     "removePhoto": "Remove photo",
     "translate": "Translate description into 3 languages",
     "translateHint": "The AI assistant translates the filled-in description into Kazakh, Russian and English.",
-    "translated": "Description translated."
+    "translated": "Description translated.",
+    "segmentCard": "Segment and guarantee",
+    "segmentOpen": "Open"
   },
   "newDeal": {
     "title": "New deal",
@@ -543,7 +555,32 @@
     "tgMissing": "TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME and TELEGRAM_SECRET are not set in Vercel.",
     "aiTitle": "AI assistant",
     "aiOn": "On: deal drafting and description translation (up to 20 requests a day per user).",
-    "aiOff": "Off: set ANTHROPIC_API_KEY in Vercel."
+    "aiOff": "Off: set ANTHROPIC_API_KEY in Vercel.",
+    "seg": {
+      "title": "Segments and guarantee fund",
+      "hint": "Thresholds for business and premium and the guarantee fund per segment.",
+      "guarantee": "{segment} guarantee, ₸",
+      "minDeals": "Min. deals for {segment}",
+      "minRating": "Min. rating for {segment}",
+      "enforced": "Require the guarantee fund for new contracts",
+      "enforcedHint": "A workshop below its segment's fund cannot sign a contract. Turn on once workshops have topped up.",
+      "pendingCount": "Segment applications: {n}",
+      "application": "Application for {segment}",
+      "gaps": "Missing: {list}",
+      "gap": {
+        "deals": "deals",
+        "rating": "rating",
+        "guarantee": "guarantee fund"
+      },
+      "noGaps": "Thresholds met, can be approved after the check",
+      "approve": "Approve",
+      "reject": "Reject",
+      "useGuarantee": "Use the guarantee fund",
+      "noDeal": "No deal",
+      "amount": "Amount, ₸",
+      "reason": "Reason (dispute decision etc.)",
+      "confirm": "Take money from the workshop's guarantee fund?"
+    }
   },
   "notifications": {
     "title": "Notifications",
@@ -574,7 +611,9 @@
       "stage_funded": "Stage payment reserved",
       "stage_funding_due": "Time to reserve payment for the next stage",
       "balance_due": "Time to pay the contract balance",
-      "balance_paid": "Contract balance paid"
+      "balance_paid": "Contract balance paid",
+      "segment_decided": "Segment application decided",
+      "guarantee_used": "The workshop's guarantee fund was used for this deal"
     }
   },
   "errors": {
@@ -650,7 +689,12 @@
     "measurement_not_accepted": "First the workshop measures and the customer accepts it — then the contract is signed.",
     "staff_only": "Available to platform staff only.",
     "amounts_missing": "The workshop must price every paid stage before the contract is signed.",
-    "nothing_to_pay": "The contract is already fully paid."
+    "nothing_to_pay": "The contract is already fully paid.",
+    "segment_not_allowed": "This segment is not open to your workshop yet. Apply under Segment and guarantee.",
+    "segment_requirements_not_met": "The workshop does not meet the segment requirements yet (deals, rating or guarantee fund).",
+    "guarantee_insufficient": "The workshop's guarantee fund is insufficient.",
+    "application_not_pending": "The application has already been decided.",
+    "comment_required": "Please give a reason."
   },
   "footer": {
     "tagline": "Safe deals with furniture workshops",
@@ -902,7 +946,8 @@
     "notSigned": "Not signed yet",
     "payPrepay": "After the sketch is approved and the contract signed, the Customer deposits {percent}% of the contract amount — {amount} — into the nominee account ({bank}).",
     "payRemainder": "The remainder — {amount} — is paid by the Customer in one payment when the next stage needs it; the Contractor does not start a stage without payment.",
-    "payoutStages": "The platform pays the Contractor stage by stage: each stage within {hours} h after the Customer accepts it."
+    "payoutStages": "The platform pays the Contractor stage by stage: each stage within {hours} h after the Customer accepts it.",
+    "guaranteeText": "The Contractor's obligations are secured by its guarantee fund in the nominee account ({bank}), currently {amount}. If the Contractor does not finish the work, the platform, following the dispute decision, refunds the Customer from the fund or pays another verified workshop to finish."
   },
   "productCategory": {
     "kitchen": "Kitchens",
@@ -963,7 +1008,9 @@
     "bannerTitle": "How a safe deal works",
     "bannerText": "Free measurement and design, a contract on the platform, money in the bank until you accept the work.",
     "topWorkshops": "Popular workshops",
-    "allWorkshops": "All workshops"
+    "allWorkshops": "All workshops",
+    "segmentFilter": "Segment",
+    "allSegments": "All segments"
   },
   "orders": {
     "title": "My orders",
@@ -1013,6 +1060,75 @@
     "deleteConfirm": "Remove the product from the catalogue?",
     "shown": "Listed",
     "hidden": "Hidden",
-    "photosCount": "photos: {n}"
+    "photosCount": "photos: {n}",
+    "segment": "Segment",
+    "segmentUpgrade": "How to unlock business and premium"
+  },
+  "segment": {
+    "comfort": "Comfort",
+    "business": "Business",
+    "premium": "Premium"
+  },
+  "rating": {
+    "reviews": "{count, plural, one {# review} other {# reviews}}",
+    "noReviews": "no reviews yet",
+    "onTime": "{p}% of stages on time",
+    "deals": "{count, plural, one {# deal} other {# deals}}",
+    "guarantee": "Guarantee fund",
+    "guaranteeAmount": "Guarantee fund {amount}"
+  },
+  "segmentPage": {
+    "title": "Segment and guarantee",
+    "sub": "Comfort is open to every verified workshop. Business and premium need confirmed qualification, customer reviews and a guarantee fund.",
+    "noWorkshop": "Fill in the workshop profile first.",
+    "ratingHint": "The rating comes from customer scores after completed deals and the share of stages delivered on time. The catalogue sorts workshops by rating.",
+    "current": "Your segment",
+    "met": "met",
+    "notMet": "not met",
+    "about": {
+      "comfort": "Mass orders: chipboard, MDF, standard hardware.",
+      "business": "Upper class: enamel, acrylic, Blum/Hettich hardware, complex projects.",
+      "premium": "Natural veneer, solid wood, stone and premium materials."
+    },
+    "reqVerified": "Workshop verified by Senim",
+    "reqDeals": "Completed deals: {have} of {n}",
+    "reqRating": "Rating {r}+ (now {have})",
+    "reqQualification": "Qualification confirmed: staff, experience, materials",
+    "reqGuarantee": "Guarantee fund of {amount}+",
+    "guaranteeTitle": "Guarantee fund",
+    "guaranteeHint": "The money sits in a nominee account at the partner bank and guarantees the work gets finished. If the workshop fails its obligations, Senim refunds the customer from the fund or pays another workshop to finish the job.",
+    "requiredFor": "{segment} requires {amount}",
+    "enforcedWarning": "The guarantee fund is short: new contracts cannot be signed until it is topped up.",
+    "depositAmount": "Top-up amount, ₸",
+    "deposit": "Top up the fund",
+    "deposited": "Fund topped up",
+    "mockNote": "Payment is simulated in the pilot. Once the bank is connected, top-ups go by transfer to the nominee account.",
+    "tx": {
+      "deposit": "Top-up",
+      "compensation": "Customer compensation",
+      "completion": "Payment to another workshop to finish",
+      "withdrawal": "Returned to workshop"
+    },
+    "applyTitle": "Apply for a higher segment",
+    "applyHint": "Tell us about staff, experience and materials. The Senim team checks the data, visits the workshop and decides. Business and premium are closed without an application.",
+    "verifyFirst": "The workshop must pass the Senim check first.",
+    "pending": "Your {segment} application is under review.",
+    "applied": "Application sent",
+    "requested": "Segment",
+    "staff": "Staff members",
+    "experience": "Years of experience",
+    "materials": "Materials and hardware",
+    "materialsPlaceholder": "E.g. walnut veneer, solid oak, Blum, Egger",
+    "equipment": "Equipment",
+    "equipmentPlaceholder": "E.g. panel saw, edge bander, CNC",
+    "photos": "Photos of the workshop, equipment and finished work",
+    "addPhotos": "Add photos",
+    "photosHint": "Do not upload documents (staff lists, licences) here: the team will ask for them during the visit.",
+    "submit": "Send application",
+    "status": {
+      "pending": "Under review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
   }
 }

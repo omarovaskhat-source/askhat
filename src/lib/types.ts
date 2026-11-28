@@ -35,6 +35,39 @@ export interface Workshop {
   rating: number | null;
   completed_deals_count: number;
   disputes_count: number;
+  segment: Segment;
+  staff_count: number | null;
+  years_experience: number | null;
+  guarantee_balance: number;
+  reviews_count: number;
+  on_time_percent: number | null;
+}
+
+export type Segment = "comfort" | "business" | "premium";
+
+export interface SegmentApplication {
+  id: string;
+  workshop_id: string;
+  requested: Segment;
+  staff_count: number;
+  years_experience: number;
+  materials: string;
+  equipment: string | null;
+  documents: string[];
+  status: "pending" | "approved" | "rejected";
+  admin_comment: string | null;
+  created_at: string;
+  decided_at: string | null;
+}
+
+export interface GuaranteeTx {
+  id: string;
+  workshop_id: string;
+  deal_id: string | null;
+  type: "deposit" | "compensation" | "completion" | "withdrawal";
+  amount: number;
+  comment: string | null;
+  created_at: string;
 }
 
 export interface Deal {
@@ -190,6 +223,14 @@ export interface PlatformSettings {
   dispute_business_days: number;
   expert_fee: number;
   bank_partner_name: string;
+  guarantee_comfort: number;
+  guarantee_business: number;
+  guarantee_premium: number;
+  business_min_deals: number;
+  business_min_rating: number;
+  premium_min_deals: number;
+  premium_min_rating: number;
+  guarantee_enforced: boolean;
 }
 
 export interface Notification {

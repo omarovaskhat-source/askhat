@@ -1,3 +1,4 @@
+import type { Segment } from "./types";
 import {
   Archive, Armchair, Bath, Bed, Briefcase, CookingPot, DoorOpen, Lamp, Package, Sofa, Baby, Utensils,
 } from "lucide-react";
@@ -33,5 +34,6 @@ export interface Product {
   lead_time_days: number | null;
   photos: string[];
   is_active: boolean;
+  segment: Segment;
   created_at: string;
 }

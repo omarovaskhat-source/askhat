@@ -6,21 +6,24 @@ import { CATEGORIES, type Product } from "@/lib/catalog";
 import { withWorkshops } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
 import { Empty } from "@/components/ui";
+import { SEGMENTS, isSegment } from "@/lib/segments";
 
 export default async function CatalogPage({
   params, searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ c?: string; q?: string; sort?: string }>;
+  searchParams: Promise<{ c?: string; q?: string; sort?: string; seg?: string }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { c, q, sort } = await searchParams;
+  const { c, q, sort, seg } = await searchParams;
   const t = await getTranslations("market");
   const tc = await getTranslations("productCategory");
+  const ts = await getTranslations("segment");
   const supabase = await createClient();
   let query = supabase.from("products").select("*").eq("is_active", true).limit(60);
   if (c && CATEGORIES.some((x) => x.key === c)) query = query.eq("category", c);
+  if (isSegment(seg)) query = query.eq("segment", seg);
   if (q?.trim()) query = query.ilike("title", `%${q.trim().replace(/[%_]/g, "")}%`);
   query = sort === "price_asc" ? query.order("price_from", { ascending: true, nullsFirst: false })
     : sort === "price_desc" ? query.order("price_from", { ascending: false, nullsFirst: false })
@@ -29,7 +32,7 @@ export default async function CatalogPage({
   const items = await withWorkshops(supabase, (data ?? []) as Product[]);
   const href = (patch: Record<string, string | undefined>) => {
     const sp = new URLSearchParams();
-    const next = { c, q, sort, ...patch };
+    const next = { c, q, sort, seg, ...patch };
     Object.entries(next).forEach(([k, v]) => v && sp.set(k, v));
     const s = sp.toString();
     return s ? `/catalog?${s}` : "/catalog";
@@ -55,6 +58,13 @@ export default async function CatalogPage({
         {CATEGORIES.map((x) => (
           <Link key={x.key} href={href({ c: x.key })} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ring-1 ${c === x.key ? "bg-brand-600 text-white ring-brand-600" : "bg-white ring-line"}`}>
             <x.icon className="h-4 w-4" aria-hidden="true" />{tc(x.key)}
+          </Link>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2 text-sm" role="group" aria-label={t("segmentFilter")}>
+        {[undefined, ...SEGMENTS].map((x) => (
+          <Link key={x ?? "all"} href={href({ seg: x })} className={`rounded-xl px-3 py-1.5 font-medium ring-1 ${seg === x ? "bg-ink text-white ring-ink" : "bg-white ring-line"}`}>
+            {x ? ts(x) : t("allSegments")}
           </Link>
         ))}
       </div>

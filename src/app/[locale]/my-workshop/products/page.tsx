@@ -8,6 +8,9 @@ import { ActionForm, SubmitButton } from "@/components/action-form";
 import { PhotoPicker } from "@/components/photo-picker";
 import { Badge, PageTitle } from "@/components/ui";
 import { deleteProduct, saveProduct } from "./actions";
+import { Link } from "@/i18n/navigation";
+import { SEGMENTS, segmentRank } from "@/lib/segments";
+import type { Segment } from "@/lib/types";
 
 export default async function MyProductsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -15,10 +18,12 @@ export default async function MyProductsPage({ params }: { params: Promise<{ loc
   const { profile } = await requireViewer(["contractor"]);
   const t = await getTranslations("myProducts");
   const tc = await getTranslations("productCategory");
+  const ts = await getTranslations("segment");
   const supabase = await createClient();
-  const { data: w } = await supabase.from("workshops").select("id, status").eq("owner_id", profile.id).maybeSingle();
+  const { data: w } = await supabase.from("workshops").select("id, status, segment").eq("owner_id", profile.id).maybeSingle();
   const { data } = w ? await supabase.from("products").select("*").eq("workshop_id", w.id).order("created_at", { ascending: false }) : { data: [] };
   const items = (data ?? []) as Product[];
+  const allowed = SEGMENTS.filter((x) => segmentRank(x) <= segmentRank((w?.segment as Segment) ?? "comfort"));
   const url = (p: string) => supabase.storage.from("public-media").getPublicUrl(p).data.publicUrl;
 
   const Form = ({ p }: { p?: Product }) => (
@@ -30,6 +35,14 @@ export default async function MyProductsPage({ params }: { params: Promise<{ loc
           <select name="category" defaultValue={p?.category ?? "kitchen"} className="input">
             {CATEGORIES.map((c) => <option key={c.key} value={c.key}>{tc(c.key)}</option>)}
           </select>
+        </label>
+        <label><span className="label">{t("segment")}</span>
+          <select name="segment" defaultValue={p?.segment ?? "comfort"} className="input">
+            {allowed.map((x) => <option key={x} value={x}>{ts(x)}</option>)}
+          </select>
+          {allowed.length < SEGMENTS.length && (
+            <Link href="/my-workshop/segment" className="mt-1 block text-xs text-brand-700 underline">{t("segmentUpgrade")}</Link>
+          )}
         </label>
         <label><span className="label">{t("priceFrom")}</span><input name="price_from" type="number" min={0} step={1000} defaultValue={p?.price_from ?? ""} className="input" /></label>
         <label><span className="label">{t("leadTime")}</span><input name="lead_time_days" type="number" min={1} max={365} defaultValue={p?.lead_time_days ?? ""} className="input" /></label>

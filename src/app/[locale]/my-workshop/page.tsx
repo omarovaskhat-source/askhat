@@ -8,6 +8,8 @@ import { saveWorkshop, addPortfolioImage, removePortfolioImage, setLogo, transla
 import { aiEnabled } from "@/lib/ai";
 import { WorkshopCover } from "@/components/illustrations";
 import type { Workshop } from "@/lib/types";
+import { Link } from "@/i18n/navigation";
+import { RatingLine, SegmentBadge } from "@/components/segment";
 
 export default async function MyWorkshopPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -26,6 +28,15 @@ export default async function MyWorkshopPage({ params }: { params: Promise<{ loc
         {t("title")}
       </PageTitle>
       {w?.status !== "verified" && <div className="card bg-wood-50 text-sm">{t("reviewNote")}</div>}
+      {w && (
+        <Link href="/my-workshop/segment" className="card flex flex-wrap items-center justify-between gap-3 transition hover:ring-brand-200">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 font-semibold">{t("segmentCard")} <SegmentBadge segment={w.segment} /></div>
+            <RatingLine w={w} locale={locale} />
+          </div>
+          <span className="text-sm font-medium text-brand-700">{t("segmentOpen")} →</span>
+        </Link>
+      )}
       <div className="card">
         <ActionForm action={saveWorkshop} className="space-y-4" successText={t("saved")}>
           {w && <input type="hidden" name="id" value={w.id} />}
