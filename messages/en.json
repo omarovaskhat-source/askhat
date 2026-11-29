@@ -93,7 +93,9 @@
     "kitchenCalcCta": "How much does a custom kitchen cost? Find out in a minute.",
     "kitchenCalcBtn": "Kitchen calculator",
     "trustLink": "How we check workshops and keep the money",
-    "heroAlt": "Modern grey kitchen with wood-grain fronts"
+    "heroAlt": "Modern grey kitchen with wood-grain fronts",
+    "partnersTitle": "Developer partners",
+    "partnersSub": "New homeowners in our partners' buildings get verified workshops and a safe deal on furniture as soon as they receive the keys."
   },
   "auth": {
     "signInTitle": "Sign in to Senim",

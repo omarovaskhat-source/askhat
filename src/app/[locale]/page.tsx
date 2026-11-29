@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
-  ArrowRight, BadgeCheck, CircleCheck, Clock, Hammer, Landmark, Package, PenTool, Ruler, ShieldCheck, Star, Truck, Scale,
+  ArrowRight, BadgeCheck, Building2, CircleCheck, Clock, Hammer, Landmark, Package, PenTool, Ruler, ShieldCheck, Star, Truck, Scale,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -76,6 +76,24 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
             </div>
           </div>
         ))}
+      </section>
+
+      {/* developer partners */}
+      <section className="flex flex-col gap-4 rounded-3xl bg-white p-6 ring-1 ring-line sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="flex items-start gap-4">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+            <Building2 className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="text-lg font-bold">{t("partnersTitle")}</h2>
+            <p className="mt-1 max-w-xl text-sm text-muted">{t("partnersSub")}</p>
+          </div>
+        </div>
+        <ul className="flex flex-wrap gap-3" aria-label={t("partnersTitle")}>
+          {["BI Group", "Bazis-A"].map((name) => (
+            <li key={name} className="rounded-2xl bg-paper px-6 py-3 text-lg font-extrabold tracking-tight text-ink ring-1 ring-line">{name}</li>
+          ))}
+        </ul>
       </section>
 
       {/* how it works */}
